@@ -1,0 +1,88 @@
+.modal {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 20px 60px rgba(45, 40, 56, 0.25);
+}
+
+.modal::backdrop {
+  background: rgba(45, 40, 56, 0.45);
+}
+
+.modal__box {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 64px);
+}
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.modal__icon {
+  width: 40px;
+  height: 40px;
+}
+
+.modal__title {
+  flex: 1;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.modal__close {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal__close:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+/* Textbereich scrollt, wenn der Handbuch-Text lang ist */
+.modal__content {
+  overflow-y: auto;
+  padding: var(--space-5);
+  line-height: 1.6;
+}
+
+/* Formatierung für Handbuch-Texte */
+.modal__content h3 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: 16px;
+  color: var(--primary);
+}
+
+.modal__content h3:first-child {
+  margin-top: 0;
+}
+
+.modal__content p {
+  margin: 0 0 var(--space-3);
+}
+
+.modal__content ul,
+.modal__content ol {
+  margin: 0 0 var(--space-3);
+  padding-left: 22px;
+}
+
+.modal__content li {
+  margin-bottom: var(--space-1);
+}

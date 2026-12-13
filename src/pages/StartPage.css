@@ -1,0 +1,37 @@
+.start {
+  min-height: 100vh;
+}
+
+.start__main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 96px var(--space-5);
+  text-align: center;
+}
+
+.start__title {
+  font-size: 94px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--primary);
+}
+
+.start__subtitle {
+  margin-top: var(--space-4);
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.start__actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-7);
+}
+
+@media (max-width: 600px) {
+  .start__title {
+    font-size: 64px;
+  }
+}

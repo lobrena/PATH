@@ -1,0 +1,41 @@
+/*
+  Design-Tokens: alle Farben, Abstände und Rundungen von PATH an einem Ort.
+  Wenn ihr eine Farbe ändern wollt, ändert ihr sie nur hier.
+*/
+:root {
+  /* Farben */
+  --bg: #F6F1E9;          /* Beige-Hintergrund */
+  --surface: #FFFDF9;     /* Karten, Topbar, Sidebar */
+  --white: #FFFFFF;       /* Eingabefelder */
+  --border: #E4DACB;
+  --text: #2D2838;
+  --muted: #6E6779;
+  --faint: #A69FAF;
+
+  --primary: #7A5A80;     /* Mauve aus dem Logo */
+  --primary-light: #EEE7F6;
+  --accent: #E07B39;      /* Orange */
+  --accent-light: #FCEBDD;
+  --accent-dark: #B85E22;
+  --logo-amber: #D98E1F;
+  --logo-green: #A3CF3E;
+
+  /* Schrift */
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Abstände und Rundungen */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Layout */
+  --topbar-height: 72px;
+  --sidebar-width: 300px;
+}

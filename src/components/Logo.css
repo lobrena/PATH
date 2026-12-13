@@ -1,0 +1,32 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-decoration: none;
+}
+
+.logo__mark {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+.logo__name {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1;
+}
+
+.logo__tagline {
+  margin-left: var(--space-3);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Auf schmalen Bildschirmen nur Bildmarke + PATH */
+@media (max-width: 900px) {
+  .logo__tagline {
+    display: none;
+  }
+}

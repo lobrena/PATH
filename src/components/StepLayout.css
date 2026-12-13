@@ -1,0 +1,105 @@
+.app__body {
+  display: flex;
+  align-items: flex-start;
+}
+
+.step {
+  flex: 1;
+  min-width: 0;
+  max-width: 1140px;
+  padding: var(--space-6) var(--space-6) var(--space-5) var(--space-7);
+}
+
+.step__eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-dark);
+}
+
+.step__header h1 {
+  margin-top: var(--space-1);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.step__subtitle {
+  margin-top: var(--space-1);
+  color: var(--muted);
+}
+
+.step__content {
+  margin-top: var(--space-5);
+  display: grid;
+  gap: var(--space-5);
+}
+
+.step__nav {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.step__footnote {
+  margin-top: var(--space-4);
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.step__footnote a {
+  color: inherit;
+}
+
+/* ---------- Handy ---------- */
+.step__mobile-progress {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .step {
+    padding: var(--space-4);
+  }
+
+  .step__mobile-progress {
+    display: block;
+    margin-bottom: var(--space-4);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .step__mobile-bar {
+    margin-top: var(--space-1);
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .step__mobile-bar span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+
+  .step__eyebrow {
+    display: none;
+  }
+
+  .step__header h1 {
+    font-size: 24px;
+  }
+
+  .step__nav {
+    flex-direction: column-reverse;
+  }
+
+  .step__nav .btn {
+    width: 100%;
+  }
+}

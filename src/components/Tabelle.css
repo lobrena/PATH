@@ -1,0 +1,287 @@
+/* =====================================================================
+   Tabelle.css – Styles für components/Tabelle.jsx
+   =====================================================================
+
+   KLASSEN (Muster: block__element--variante)
+     .tabelle-wrap           äußerer Rahmen: Tabelle + Knopf "+ Zeile"
+     .tabelle                die Tabelle mit Rahmen und runden Ecken
+     .tabelle__kopf          Kopfzeile
+     .tabelle__kopfzelle     eine Überschrift
+     .tabelle__hinweis       Zusatztext in der Überschrift
+     .tabelle__zeile         eine Datenzeile
+     .tabelle__zelle         eine Zelle
+     .tabelle__eingabe       Textfeld in der Zelle
+     .tabelle__wertung       die Knöpfe + / −
+     .tabelle__loeschen      Knopf × zum Löschen einer Zeile
+     .tabelle__neu           Knopf "+ Zeile hinzufügen"
+     .tabelle--untereinander Variante: am Handy Spalten untereinander
+
+   SPALTENBREITEN
+     Kopfzeile und Zeilen sind CSS-Grids. Die Spaltenbreiten
+     (grid-template-columns) werden NICHT hier, sondern in Tabelle.jsx
+     als style gesetzt, weil sie je nach Tabelle verschieden sind.
+
+   FARBEN / ABSTÄNDE
+     Alle var(--…) kommen aus styles/tokens.css.
+     Feste Farbwerte gibt es nur für Grün (+) und Rot (−).
+   ===================================================================== */
+
+/* ---------- Grundaufbau ---------- */
+
+/* Tabelle und "+ Zeile"-Knopf untereinander */
+.tabelle-wrap {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start; /* nebeneinanderstehende Tabellen nicht auf gleiche Höhe ziehen */
+}
+
+.tabelle {
+  /* Bezugspunkt für die Info-Blase: am Handy geht sie über die ganze Tabellenbreite */
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  /* Bewusst KEIN overflow: hidden – sonst würde die Info-Blase des Pinguins
+     am Tabellenrand abgeschnitten. Die runden Ecken der Kopfzeile werden
+     deshalb unten bei .tabelle__kopf extra gesetzt. */
+}
+
+.tabelle__kopf,
+.tabelle__zeile {
+  display: grid; /* Spalten kommen aus grid-template-columns (siehe Tabelle.jsx) */
+}
+
+/* ---------- Kopfzeile ---------- */
+
+.tabelle__kopf {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  /* runde Ecken oben, 1px kleiner als der Rahmen, damit sie genau hineinpassen */
+  border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
+}
+
+.tabelle__kopfzelle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* Titel links, Pinguin rechts */
+  gap: var(--space-2);
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.tabelle__hinweis {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Info-Pinguin (InfoTip.jsx) in der Kopfzelle: kleiner als in den Karten.
+   Der negative Abstand verhindert, dass die Kopfzeile durch ihn höher wird. */
+.tabelle__kopfzelle .infotip__btn {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  margin: -6px -6px -6px 0;
+}
+
+/* ---------- Linien ---------- */
+
+/* senkrechte Linien zwischen den Spalten – aber nicht vor der Löschen-Spalte */
+.tabelle__kopfzelle + .tabelle__kopfzelle:not(.tabelle__kopfzelle--aktion),
+.tabelle__zelle + .tabelle__zelle:not(.tabelle__zelle--aktion) {
+  border-left: 1px solid var(--border);
+}
+
+/* waagrechte Linien zwischen den Zeilen */
+.tabelle__zeile + .tabelle__zeile {
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Zellen und Textfelder ---------- */
+
+.tabelle__zelle {
+  min-width: 0; /* erlaubt Grid-Spalten, schmaler als ihr Inhalt zu werden (sonst läuft langer Text über) */
+}
+
+/* Textfeld ohne eigenen Rahmen – die Zelle ist der Rahmen */
+.tabelle__eingabe {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  resize: none; /* Höhe passt sich automatisch an (ZellenText in Tabelle.jsx) */
+  overflow: hidden; /* keine Scrollleiste, das Feld wächst stattdessen */
+}
+
+.tabelle__eingabe::placeholder {
+  color: var(--faint);
+}
+
+/* aktives Feld: dezenter lila Rand innen statt des Browser-Standardrahmens */
+.tabelle__eingabe:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--primary-light);
+}
+
+/* ---------- Knöpfe + / − (Spaltentyp 'wertung') ---------- */
+
+.tabelle__wertung {
+  display: flex;
+  gap: 4px;
+  padding: 7px 8px;
+}
+
+.tabelle__wertung button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--faint);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* gewählt = aria-pressed="true" (wird in Tabelle.jsx gesetzt) */
+.tabelle__plus[aria-pressed='true'] {
+  border-color: #4E9A2E;
+  background: #E6F4DD;
+  color: #2F6B1A;
+}
+
+.tabelle__minus[aria-pressed='true'] {
+  border-color: #C0392B;
+  background: #FBE3E1;
+  color: #9B2A1F;
+}
+
+/* ---------- Zeile löschen (×) ---------- */
+
+.tabelle__zelle--aktion {
+  display: grid;
+  place-items: center;
+}
+
+/* unsichtbar, bis man mit der Maus über die Zeile fährt oder ein Feld darin aktiv ist */
+.tabelle__loeschen {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  font-size: 17px;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.tabelle__zeile:hover .tabelle__loeschen,
+.tabelle__zeile:focus-within .tabelle__loeschen {
+  opacity: 1;
+}
+
+.tabelle__loeschen:hover {
+  background: var(--bg);
+  color: #B3261E;
+}
+
+/* letzte verbleibende Zeile: Knopf ganz ausblenden */
+.tabelle__loeschen:disabled {
+  visibility: hidden;
+}
+
+/* Touch-Geräte (Handy, Tablet) haben kein "Maus darüber" → Knopf immer zeigen */
+@media (hover: none) {
+  .tabelle__loeschen {
+    opacity: 1;
+  }
+}
+
+/* ---------- Knopf "+ Zeile hinzufügen" ---------- */
+
+.tabelle__neu {
+  justify-self: start; /* nur so breit wie sein Text, linksbündig */
+  height: 32px;
+  padding: 0 14px;
+  border: 1px dashed var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tabelle__neu:hover {
+  border-style: solid;
+  background: var(--primary-light);
+}
+
+/* ---------- Handy (≤ 600 px): Variante .tabelle--untereinander ----------
+   Nur aktiv, wenn in Tabelle.jsx untereinanderAmHandy gesetzt ist.
+   Jede Zeile wird ein Block, die Spalten stehen untereinander,
+   und der Spaltentitel steht über jedem Feld. */
+@media (max-width: 600px) {
+  /* Kopfzeile ausblenden – die Titel stehen jetzt über den Feldern */
+  .tabelle--untereinander .tabelle__kopf {
+    display: none;
+  }
+
+  .tabelle--untereinander .tabelle__zeile {
+    display: block;
+    position: relative; /* Bezugspunkt für den ×-Knopf rechts oben */
+    padding-right: 36px; /* Platz für den ×-Knopf */
+  }
+
+  .tabelle--untereinander .tabelle__zelle + .tabelle__zelle:not(.tabelle__zelle--aktion) {
+    border-left: none;
+  }
+
+  /* Spaltentitel über jedem Feld – kommt aus dem Attribut data-titel der Zelle */
+  .tabelle--untereinander .tabelle__zelle:not(.tabelle__zelle--aktion)::before {
+    content: attr(data-titel);
+    display: block;
+    padding: 8px 14px 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* ×-Knopf rechts oben in der Zeile */
+  .tabelle--untereinander .tabelle__zelle--aktion {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+  }
+}
+
+/* ---------- Beispiel-Liste in der Info-Blase ----------
+   Gehört inhaltlich zu steps/Anamnese.jsx (Komponente Beispiele),
+   steht aber hier, weil sie nur in Tabellen-Überschriften vorkommt. */
+
+/* zwei Spalten: Zeichen (+ / −) links, Text rechts */
+.beispiele {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 4px 6px;
+  margin-top: 6px;
+}
+
+/* helle Farben, weil die Info-Blase dunkel ist */
+.beispiele__plus {
+  color: var(--logo-green);
+  font-weight: 700;
+}
+
+.beispiele__minus {
+  color: #F59A90;
+  font-weight: 700;
+}

@@ -1,0 +1,168 @@
+.sidebar {
+  position: sticky;
+  top: var(--topbar-height);
+  height: calc(100vh - var(--topbar-height));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-width);
+  flex: none;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+.sidebar__eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.sidebar__case {
+  margin-top: var(--space-1);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.sidebar__progress {
+  margin-top: var(--space-4);
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.sidebar__progress span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+
+.sidebar__progress-text {
+  margin-top: var(--space-2);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Schritt-Liste ---------- */
+.steps {
+  list-style: none;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+}
+
+.steps__item {
+  position: relative;
+}
+
+/* Verbindungslinie zwischen den Kreisen */
+.steps__item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 31px;
+  top: 52px;
+  height: 18px;
+  width: 2px;
+  background: var(--border);
+}
+
+.steps__item--done:not(:last-child)::after {
+  background: var(--primary);
+}
+
+.steps__item a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 9px var(--space-3);
+  margin-bottom: 18px;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: inherit;
+}
+
+.steps__item a:hover {
+  background: var(--bg);
+}
+
+.steps__item--current a {
+  background: var(--primary-light);
+}
+
+.steps__circle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  border: 1.5px solid var(--faint);
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.steps__item--done .steps__circle {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+}
+
+.steps__item--current .steps__circle {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+}
+
+.steps__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.steps__title {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.steps__item--done .steps__title { color: var(--text); }
+.steps__item--current .steps__title { font-weight: 600; color: var(--primary); }
+
+.steps__state {
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.steps__item--done .steps__state { color: var(--muted); }
+.steps__item--current .steps__state { color: var(--accent-dark); }
+
+/* ---------- Datenschutz-Hinweis unten ---------- */
+.sidebar__privacy {
+  margin-top: auto;
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.sidebar__privacy strong {
+  font-size: 13px;
+}
+
+.sidebar__privacy p {
+  font-size: 12px;
+  color: var(--text);
+}
+
+/* Auf schmalen Bildschirmen keine Seitenleiste (dort gibt es die Fortschrittsleiste oben) */
+@media (max-width: 900px) {
+  .sidebar {
+    display: none;
+  }
+}

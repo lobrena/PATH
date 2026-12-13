@@ -1,0 +1,374 @@
+.bodychart {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* ---------- Werkzeugleiste ---------- */
+.bodychart__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.bodychart__spacer {
+  flex: 1;
+}
+
+.bodychart__tool,
+.bodychart__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.bodychart__tool[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.bodychart__action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- vier Ansichten: am Laptop nebeneinander, am Handy 2 × 2 ---------- */
+.bodychart__ansichten {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (max-width: 700px) {
+  .bodychart__ansichten {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.bodychart__ansicht {
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  border: 1px solid var(--border);
+}
+
+.bodychart__ansicht svg {
+  display: block;
+  width: 100%;
+  user-select: none;
+}
+
+.bodychart__ansicht figcaption {
+  margin-top: var(--space-1);
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- Körper ---------- */
+.bodychart__koerper {
+  cursor: crosshair;
+}
+
+/* Körperfläche (Klickfläche) */
+.bodychart__flaeche {
+  fill: #FFFFFF;
+}
+
+/* Linien der Zeichnung – Klicks gehen durch auf die Fläche darunter */
+.bodychart__strich {
+  fill: var(--text);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .bodychart__koerper:hover .bodychart__flaeche {
+    fill: var(--primary-light);
+  }
+}
+
+.bodychart__seite {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--faint);
+  text-anchor: middle;
+}
+
+/* ---------- Farbe + Nummer ---------- */
+.bodychart__optionen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.bodychart__optionen-titel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.bodychart__gruppe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.bodychart__gruppe-label {
+  margin-right: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.bodychart__farbe {
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background: var(--farbe);
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+}
+
+.bodychart__farbe[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--text);
+}
+
+.bodychart__chip {
+  min-width: 32px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.bodychart__chip[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.bodychart__zaehler {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--white);
+  overflow: hidden;
+}
+
+.bodychart__zaehler button {
+  width: 32px;
+  height: 30px;
+  border: none;
+  background: none;
+  color: var(--primary);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.bodychart__zaehler button:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.bodychart__zaehler-wert {
+  min-width: 36px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bodychart__auto {
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.bodychart__action--gefahr {
+  height: 30px;
+  margin-left: auto;
+  color: #B3261E;
+}
+
+/* ---------- Elemente in der Body Chart ---------- */
+.bodychart__ansicht svg {
+  touch-action: none; /* beim Zeichnen mit dem Finger nicht scrollen */
+}
+
+.bodychart--bearbeiten .bodychart__koerper {
+  cursor: default;
+}
+
+.bodychart--bearbeiten .bodychart__ansicht svg {
+  touch-action: auto;
+}
+
+/* Beim Zeichnen gehen Klicks durch die Elemente hindurch auf den Körper */
+.bodychart__ansichten:not(.bodychart--bearbeiten) .bodychart__element {
+  pointer-events: none;
+}
+
+.bodychart--bearbeiten .bodychart__element {
+  cursor: pointer;
+}
+
+.bodychart__form {
+  fill: var(--farbe);
+  fill-opacity: 0.55;
+  stroke: var(--farbe);
+  stroke-width: 1.5;
+}
+
+.bodychart__linie {
+  fill: none;
+  stroke: var(--farbe);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* breite unsichtbare Linie, damit man dünne Striche leicht anklickt */
+.bodychart__linie-treffer {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 10;
+}
+
+.bodychart__check {
+  fill: none;
+  stroke: #4E9A2E;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bodychart__zeiger {
+  fill: var(--muted);
+}
+
+/* unsichtbare größere Fläche, damit man das Häkchen leicht trifft */
+.bodychart__trefferflaeche {
+  fill: transparent;
+  stroke: none;
+}
+
+.bodychart--bearbeiten .bodychart__element:hover {
+  opacity: 0.7;
+}
+
+/* gewähltes Element: gestrichelter Rahmen */
+.bodychart__element.is-gewaehlt .bodychart__form,
+.bodychart__element.is-gewaehlt .bodychart__linie,
+.bodychart__element.is-gewaehlt .bodychart__check {
+  stroke-dasharray: 3 2;
+  filter: drop-shadow(0 0 2px var(--primary));
+}
+
+.bodychart__entwurf {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.bodychart__nummer {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--text);
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--white);
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+.bodychart__hinweis {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- Symptom-Liste ---------- */
+.bodychart__symptome {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.bodychart__symptome-titel {
+  margin: 0 0 var(--space-1);
+  font-size: 15px;
+}
+
+.bodychart__leer {
+  margin: 0;
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.bodychart__symptom {
+  display: grid;
+  grid-template-columns: 32px 1fr 122px;
+  gap: var(--space-2);
+  align-items: start;
+}
+
+.bodychart__badge {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--farbe) 55%, white);
+  border: 1.5px solid var(--farbe);
+  font-weight: 700;
+}
+
+.bodychart__pfeile {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.bodychart__pfeil {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--primary);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.bodychart__pfeil:hover {
+  background: var(--primary-light);
+}
+
+.bodychart__neu {
+  justify-self: start;
+}
