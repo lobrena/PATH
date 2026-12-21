@@ -21,6 +21,26 @@
   --logo-amber: #D98E1F;
   --logo-green: #A3CF3E;
 
+  /* Bedeutungsfarben (Erfolg, Fehler, Info) */
+  --success: #A3CF3E;
+  --success-light: #EEF6DC;
+  --danger: #C0392B;
+  --danger-light: #FBE3E1;
+  --info: #3B7DD8;
+  --info-light: #E3EDFA;
+
+  /* Bewertung der Hypothesen (4.1) – Farben aus der Body-Chart-Palette.
+     Gelten in hellem und dunklem Modus gleich.
+     *-zeichen = Farbe des Zeichens auf dem gewählten Knopf */
+  --hyp-bestaetigt: #A3CF3E;        /* Logo-Grün */
+  --hyp-bestaetigt-zeichen: #315235; /* Waldgrün */
+  --hyp-verworfen: #AD3867;         /* Himbeere */
+  --hyp-verworfen-zeichen: #FFFFFF;
+  --hyp-offen: #7A5A80;             /* Lila aus dem Logo */
+  --hyp-offen-zeichen: #FFFFFF;
+  --hyp-neu: #B4C5D7;               /* Hellblau */
+  --hyp-neu-zeichen: #1D2C49;       /* Navy */
+
   /* Schrift */
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 

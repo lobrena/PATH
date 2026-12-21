@@ -9,34 +9,39 @@
      .hyp--neu         normal
    Diese Klassen gelten für die Legende und das Textfeld.
 
-   BEWERTUNG → FARBE (Knöpfe, Legende, Rand links am Textfeld)
-     .hyp__zeichen--bestaetigt  ✓ --success (hellgrün wie im Logo)
-     .hyp__zeichen--verworfen   ✗ --danger  (rot)
-     .hyp__zeichen--offen       ?  --primary (lila)
-     .hyp__zeichen--neu         +  --info    (blau)
-   Die Klassen setzen nur die Variable --farbe; Knöpfe, Legende und
+   BEWERTUNG → FARBE (gewählter Knopf, Legende, Rand links am Textfeld)
+     .hyp__zeichen--bestaetigt  ✓ Logo-Grün, Zeichen waldgrün
+     .hyp__zeichen--verworfen   ✗ Himbeere, Zeichen weiß
+     .hyp__zeichen--offen       ? Lila,     Zeichen weiß
+     .hyp__zeichen--neu         + Hellblau, Zeichen navy
+   Die Klassen setzen nur die Variablen --farbe (Fläche, Rand) und
+   --farbe-zeichen (Zeichen auf der Fläche); Knöpfe, Legende und
    Textfeld verwenden sie.
 
    FARBEN: keine festen Farbwerte in dieser Datei – alle Farben kommen
-   aus styles/tokens.css. Farbe ändern = dort ändern.
+   aus styles/tokens.css (--hyp-…). Farbe ändern = dort ändern.
    ===================================================================== */
 
 /* ---------- Farbe je Bewertung ---------- */
 
 .hyp__zeichen--bestaetigt {
-  --farbe: var(--success);
+  --farbe: var(--hyp-bestaetigt);
+  --farbe-zeichen: var(--hyp-bestaetigt-zeichen);
 }
 
 .hyp__zeichen--verworfen {
-  --farbe: var(--danger);
+  --farbe: var(--hyp-verworfen);
+  --farbe-zeichen: var(--hyp-verworfen-zeichen);
 }
 
 .hyp__zeichen--offen {
-  --farbe: var(--primary);
+  --farbe: var(--hyp-offen);
+  --farbe-zeichen: var(--hyp-offen-zeichen);
 }
 
 .hyp__zeichen--neu {
-  --farbe: var(--info);
+  --farbe: var(--hyp-neu);
+  --farbe-zeichen: var(--hyp-neu-zeichen);
 }
 
 /* ---------- Grundaufbau ---------- */
@@ -100,10 +105,18 @@
   color: var(--text);
 }
 
-/* Zeichen in der Legende in seiner Farbe */
+/* Zeichen in der Legende: kleiner Kreis wie der gewählte Knopf */
 .hyp__legende .hyp__zeichen {
-  color: var(--farbe);
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--farbe);
+  color: var(--farbe-zeichen);
+  font-size: 12px;
   font-weight: 700;
+  vertical-align: middle;
 }
 
 /* ---------- eine Kategorie ---------- */
@@ -145,40 +158,36 @@
   padding-top: 3px;
 }
 
-/* nicht gewählt: Zeichen in seiner Farbe, heller Hintergrund */
+/* nicht gewählt: nur das Zeichen, ohne Fläche */
 .hyp__knopf {
   width: 30px;
   height: 30px;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--farbe) 40%, var(--white));
+  border: 1px solid transparent;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--farbe) 8%, var(--white));
-  color: var(--farbe);
+  background: transparent;
+  color: var(--text);
   font: inherit;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
 }
 
+/* Maus darüber: Fläche in der Farbe der Bewertung, ganz hell */
 .hyp__knopf:hover {
-  background: color-mix(in srgb, var(--farbe) 18%, var(--white));
+  background: color-mix(in srgb, var(--farbe) 20%, transparent);
 }
 
-/* gewählt: voll gefärbt, weißes Zeichen */
+/* gewählt: voll gefärbt, Zeichen in --farbe-zeichen */
 .hyp__knopf[aria-pressed='true'] {
   border-color: var(--farbe);
   background: var(--farbe);
-  color: var(--white);
-}
-
-/* ✓ auf hellem Grün: dunkles Zeichen, sonst schlecht lesbar */
-.hyp__knopf[aria-pressed='true'].hyp__zeichen--bestaetigt {
-  color: var(--text);
+  color: var(--farbe-zeichen);
 }
 
 /* ---------- Textfeld der Hypothese ---------- */
 
-/* farbiger Rand links = Farbe der gewählten Bewertung */
+/* farbiger Rand links = Farbe der gewählten Bewertung (rund wie das Feld) */
 .hyp__text {
   width: 100%;
   min-height: 36px;
