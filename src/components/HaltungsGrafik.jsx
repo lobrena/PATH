@@ -52,7 +52,8 @@ export default function HaltungsGrafik({ value, onChange, label = 'Haltungs-Graf
   const striche = Array.isArray(value) ? value : []
 
   const [werkzeug, setWerkzeug] = useState('stift') // 'stift' | 'radierer'
-  const [farbe, setFarbe] = useState(FARBEN[0].id) // erste Farbe aus data/symptome.js  const [entwurf, setEntwurf] = useState(null) // Strich, der gerade gezeichnet wird
+  const [farbe, setFarbe] = useState(FARBEN[0].id) // erste Farbe aus data/symptome.js
+  const [entwurf, setEntwurf] = useState(null) // Strich, der gerade gezeichnet wird
   const [verlauf, setVerlauf] = useState([]) // frühere Stände, für „Rückgängig“ (max. 50)
 
   // ---------- Speichern ----------
