@@ -1,0 +1,120 @@
+/* =====================================================================
+   dunkelmodus.css – Farben für den dunklen Modus („Mitternacht“)
+   =====================================================================
+
+   FUNKTIONSWEISE
+     Der dunkle Modus ist aktiv, wenn <html data-theme="dunkel"> gesetzt ist
+     (Knopf ☾ / ☀︎ in der Topbar, siehe data/thema.js). Dann werden hier
+     dieselben Token wie in tokens.css mit dunklen Werten überschrieben –
+     alle Komponenten, die var(--…) verwenden, wechseln dadurch automatisch.
+
+   EINBINDEN
+     In main.jsx NACH tokens.css importieren:
+       import './styles/tokens.css'
+       import './styles/dunkelmodus.css'
+
+   NEUE TOKEN (gelten in beiden Modi, Standardwerte unten unter :root)
+     --logo-primary      Lila von Logo und Schriftzug „PATH“ – bleibt immer gleich
+     --koerper-flaeche   Fläche der Körper in der Body Chart
+     --check-gruen       ✓ „nicht betroffen“ in der Body Chart
+     --plus-* / --minus-*  gewählte + / − Knöpfe in den Kontextfaktoren (1.5)
+
+   SYMPTOM-FARBEN
+     Dunkle Farben (Aubergine, Navy, Waldgrün) wären auf dem dunklen Körper
+     kaum sichtbar → Zeichnungen und Nummernkreise bekommen unten eine feine
+     helle Kontur – nur im dunklen Modus.
+
+   PDF
+     Die PDF verwendet immer die hellen Farben (siehe farbenAusTokens in
+     export/pdfExport.js) – unabhängig vom gewählten Modus.
+   ===================================================================== */
+
+/* ---------- Standardwerte der neuen Token (heller Modus) ---------- */
+
+:root {
+  --logo-primary: #7A5A80;
+  --koerper-flaeche: #FFFFFF;
+  --check-gruen: #4E9A2E;
+  --plus-rand: #4E9A2E;
+  --plus-flaeche: #E6F4DD;
+  --plus-text: #2F6B1A;
+  --minus-rand: #C0392B;
+  --minus-flaeche: #FBE3E1;
+  --minus-text: #9B2A1F;
+}
+
+/* ---------- Dunkler Modus ---------- */
+
+:root[data-theme='dunkel'] {
+  color-scheme: dark; /* Scrollbalken, Datumsfeld usw. vom Browser ebenfalls dunkel */
+
+  /* Flächen */
+  --bg: #0E0E11; /* Seite */
+  --surface: #18181E; /* Karten, Topbar, Seitenleiste */
+  --white: #121216; /* Eingabefelder und andere „weiße“ Flächen */
+  --border: #2A2A31;
+
+  /* Text */
+  --text: #F2F2F5;
+  --muted: #9C9CA8;
+  --faint: #6B6B76;
+
+  /* Lila: als Text und Rand heller (sonst auf Schwarz kaum lesbar),
+     als Fläche das Original-Lila durchsichtig */
+  --primary: #C7AECD;
+  --primary-light: color-mix(in srgb, #7A5A80 30%, transparent);
+
+  /* Orange */
+  --accent: #E8955A;
+  --accent-light: color-mix(in srgb, #E8955A 18%, transparent);
+  --accent-dark: #F0A673;
+
+  /* Bedeutungsfarben – heller, damit sie auf Schwarz gut sichtbar sind */
+  --success-light: color-mix(in srgb, #A3CF3E 18%, transparent);
+  --danger: #F07A6C;
+  --danger-light: color-mix(in srgb, #C0392B 22%, transparent);
+  --info: #6FA3EA;
+  --info-light: color-mix(in srgb, #3B7DD8 22%, transparent);
+
+  /* neue Token */
+  --koerper-flaeche: #1A1A20;
+  --check-gruen: #8FCB5A;
+  --plus-rand: #5BA03A;
+  --plus-flaeche: color-mix(in srgb, #5BA03A 20%, transparent);
+  --plus-text: #9BD47A;
+  --minus-rand: #C0392B;
+  --minus-flaeche: color-mix(in srgb, #C0392B 22%, transparent);
+  --minus-text: #F09A90;
+}
+
+/* Hauptknöpfe bleiben im Original-Lila mit weißer Schrift (wie das Logo) */
+:root[data-theme='dunkel'] .btn--primary,
+:root[data-theme='dunkel'] .abschluss__knopf {
+  border-color: var(--logo-primary);
+  background: var(--logo-primary);
+  color: #FFFFFF;
+}
+
+:root[data-theme='dunkel'] .btn--primary:hover:not(:disabled),
+:root[data-theme='dunkel'] .abschluss__knopf:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--logo-primary) 85%, white);
+}
+
+/* ---------- Symptom-Farben sichtbar halten (siehe SYMPTOM-FARBEN oben) ---------- */
+
+/* Formen und Striche in Body Chart und Haltungs-Grafik: feiner heller Schein */
+:root[data-theme='dunkel'] .bodychart__form,
+:root[data-theme='dunkel'] .bodychart__linie,
+:root[data-theme='dunkel'] .haltung__linie {
+  filter: drop-shadow(0 0 0.6px rgba(255, 255, 255, 0.6));
+}
+
+/* Farbkreise, Nummern-Kreise und Kreise auf der VAS-Skala: dünner heller Ring */
+:root[data-theme='dunkel'] .bodychart__farbe,
+:root[data-theme='dunkel'] .haltung__farbe,
+:root[data-theme='dunkel'] .bodychart__badge,
+:root[data-theme='dunkel'] .vas__symptom,
+:root[data-theme='dunkel'] .vas__kreis,
+:root[data-theme='dunkel'] .vas__wert-nr {
+  outline: 1px solid rgba(255, 255, 255, 0.3);
+}

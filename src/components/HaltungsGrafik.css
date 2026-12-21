@@ -1,0 +1,158 @@
+/* =====================================================================
+   HaltungsGrafik.css – Styles für components/HaltungsGrafik.jsx
+   =====================================================================
+
+   KLASSEN
+     .haltung              äußerer Rahmen
+     .haltung__leiste      Werkzeugleiste (Zeichnen, Radierer, Farben, Rückgängig)
+     .haltung__ansichten   die beiden Ansichten nebeneinander
+     .haltung__ansicht     eine Ansicht (weiße Fläche mit Figur)
+     .haltung__figur       Strichfigur aus dem Handbuch
+     .haltung__linie       ein gezeichneter Strich
+     .haltung--stift / .haltung--radierer   je nach gewähltem Werkzeug
+
+   CSS-VARIABLE AUS DER .jsx
+     --farbe   Farbe eines Strichs bzw. Farbknopfs
+
+   Alle anderen var(--…) kommen aus styles/tokens.css.
+   ===================================================================== */
+
+.haltung {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* ---------- Werkzeugleiste ---------- */
+
+.haltung__leiste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.haltung__gruppe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.haltung__abstand {
+  flex: 1; /* schiebt Rückgängig / Alles löschen nach rechts */
+}
+
+.haltung__knopf {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.haltung__knopf[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.haltung__knopf:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.haltung__farbe {
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background: var(--farbe);
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+}
+
+.haltung__farbe[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--text);
+}
+
+/* ---------- Ansichten ---------- */
+
+/* zwei gleich breite Spalten, zusammen höchstens 460px breit, mittig */
+.haltung__ansichten {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.haltung__ansicht {
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  text-align: center;
+}
+
+.haltung__ansicht svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none; /* beim Zeichnen mit dem Finger nicht die Seite scrollen */
+  user-select: none;
+}
+
+.haltung--stift .haltung__ansicht svg {
+  cursor: crosshair;
+}
+
+.haltung__ansicht figcaption {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Strichfigur: Klicks gehen durch auf die Zeichenfläche */
+.haltung__figur {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* ---------- gezeichnete Striche ---------- */
+
+.haltung__linie {
+  fill: none;
+  stroke: var(--farbe);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* unsichtbare breite Linie zum Anklicken (nur mit dem Radierer aktiv) */
+.haltung__treffer {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: none;
+}
+
+.haltung--radierer .haltung__treffer {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.haltung--radierer .haltung__strich:hover .haltung__linie {
+  opacity: 0.4;
+}
+

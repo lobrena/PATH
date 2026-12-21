@@ -73,3 +73,37 @@
   align-items: center;
   gap: 20px;
 }
+
+/* Hinweisbox: lila Hinweis zwischen den Karten, z. B. unter 1.8 in steps/Anamnese.jsx */
+.hinweisbox {
+  display: flex;
+  gap: var(--space-5);
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--primary-light);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.hinweisbox__label {
+  flex: none; /* Label bleibt in einer Zeile, der Text bricht daneben um */
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* mehrere Absätze / Aufzählung in einer Hinweisbox */
+.hinweisbox p {
+  margin: 0 0 var(--space-2);
+}
+
+.hinweisbox p:last-child,
+.hinweisbox ul:last-child {
+  margin-bottom: 0;
+}
+
+.hinweisbox ul {
+  margin: 0 0 var(--space-2);
+  padding-left: var(--space-5);
+}

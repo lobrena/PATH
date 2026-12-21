@@ -11,10 +11,18 @@
      .tabelle__zeile         eine Datenzeile
      .tabelle__zelle         eine Zelle
      .tabelle__eingabe       Textfeld in der Zelle
-     .tabelle__wertung       die Knöpfe + / −
+     .tabelle__wertung       die Knöpfe + / − (auch für Auswahl-Spalten, z. B. A / P)
+     .tabelle__option        ein Knopf einer Auswahl-Spalte
      .tabelle__loeschen      Knopf × zum Löschen einer Zeile
      .tabelle__neu           Knopf "+ Zeile hinzufügen"
-     .tabelle--untereinander Variante: am Handy Spalten untereinander
+     .tabelle--untereinander Variante: Spalten untereinander, wenn die Tabelle schmal ist
+     .tabellen-paar          zwei Tabellen nebeneinander, bei wenig Platz untereinander
+
+   SCHMALE TABELLEN (Container Query)
+     Ob eine Tabelle „schmal“ ist, hängt von IHRER Breite ab, nicht von
+     der Fensterbreite (@container statt @media). So passt sie sich auch
+     an, wenn rechts das Handbuch-Panel offen oder die Seitenleiste
+     ausgeklappt ist – nicht nur am Handy.
 
    SPALTENBREITEN
      Kopfzeile und Zeilen sind CSS-Grids. Die Spaltenbreiten
@@ -23,7 +31,7 @@
 
    FARBEN / ABSTÄNDE
      Alle var(--…) kommen aus styles/tokens.css.
-     Feste Farbwerte gibt es nur für Grün (+) und Rot (−).
+     Grün (+) und Rot (−): --plus-* / --minus-* (styles/dunkelmodus.css).
    ===================================================================== */
 
 /* ---------- Grundaufbau ---------- */
@@ -33,6 +41,15 @@
   display: grid;
   gap: var(--space-2);
   align-content: start; /* nebeneinanderstehende Tabellen nicht auf gleiche Höhe ziehen */
+  container: tabelle / inline-size; /* Bezug für @container weiter unten */
+}
+
+/* Zwei Tabellen nebeneinander (z. B. Kontextfaktoren in 1.5):
+   so viele Spalten wie Platz ist, jede mind. 360px – sonst untereinander. */
+.tabellen-paar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: var(--space-4);
 }
 
 .tabelle {
@@ -152,15 +169,29 @@
 
 /* gewählt = aria-pressed="true" (wird in Tabelle.jsx gesetzt) */
 .tabelle__plus[aria-pressed='true'] {
-  border-color: #4E9A2E;
-  background: #E6F4DD;
-  color: #2F6B1A;
+  border-color: var(--plus-rand);
+  background: var(--plus-flaeche);
+  color: var(--plus-text);
 }
 
 .tabelle__minus[aria-pressed='true'] {
-  border-color: #C0392B;
-  background: #FBE3E1;
-  color: #9B2A1F;
+  border-color: var(--minus-rand);
+  background: var(--minus-flaeche);
+  color: var(--minus-text);
+}
+
+/* Auswahl-Spalte (z. B. A / P): gewählt in Lila, darf für „A12“ breiter werden */
+.tabelle__wertung .tabelle__option {
+  width: auto;
+  min-width: 30px;
+  padding: 0 6px;
+  font-size: 14px;
+}
+
+.tabelle__option[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
 }
 
 /* ---------- Zeile löschen (×) ---------- */
@@ -190,7 +221,7 @@
 
 .tabelle__loeschen:hover {
   background: var(--bg);
-  color: #B3261E;
+  color: var(--danger);
 }
 
 /* letzte verbleibende Zeile: Knopf ganz ausblenden */
@@ -225,11 +256,12 @@
   background: var(--primary-light);
 }
 
-/* ---------- Handy (≤ 600 px): Variante .tabelle--untereinander ----------
+/* ---------- Schmale Tabelle (< 560 px): Variante .tabelle--untereinander ----------
    Nur aktiv, wenn in Tabelle.jsx untereinanderAmHandy gesetzt ist.
+   Gilt nach der Breite der Tabelle selbst (Handy, Handbuch-Panel offen …).
    Jede Zeile wird ein Block, die Spalten stehen untereinander,
    und der Spaltentitel steht über jedem Feld. */
-@media (max-width: 600px) {
+@container tabelle (max-width: 560px) {
   /* Kopfzeile ausblenden – die Titel stehen jetzt über den Feldern */
   .tabelle--untereinander .tabelle__kopf {
     display: none;
@@ -283,5 +315,13 @@
 
 .beispiele__minus {
   color: #F59A90;
+  font-weight: 700;
+}
+
+/* ---------- Überschrift über einer Tabelle ----------
+   z. B. „Behandlungsplanung“ in 4.3 (steps/Diagnose.jsx) */
+.tabelle-titel {
+  margin: var(--space-3) 0 0;
+  font-size: 15px;
   font-weight: 700;
 }

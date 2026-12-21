@@ -1,0 +1,27 @@
+/* LogoZeichen.css – Farben und Strichstärke des Logo-Zeichens (components/LogoZeichen.jsx)
+   Farben aus styles/tokens.css */
+
+.logo-zeichen {
+  display: block;
+  overflow: visible;
+}
+
+.logo-zeichen__bogen,
+.logo-zeichen__stamm {
+  fill: none;
+  stroke-width: 7.47;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.logo-zeichen__bogen {
+  stroke: var(--logo-amber);
+}
+
+.logo-zeichen__stamm {
+  stroke: var(--logo-primary); /* bleibt auch im dunklen Modus das Original-Lila */
+}
+
+.logo-zeichen__punkt {
+  fill: var(--logo-green);
+}

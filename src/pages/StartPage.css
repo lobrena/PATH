@@ -1,37 +1,194 @@
+/* =====================================================================
+   StartPage.css – Styles für pages/StartPage.jsx
+   =====================================================================
+
+   KLASSEN
+     .start                 ganze Seite (Bezug für das Hintergrund-Logo)
+     .start__main           Pfad links + Inhalt rechts
+     .start__pfad / __punkt senkrechter Pfad, ein Punkt pro Schritt
+     .start__titel / __logo Logo-Zeichen + „PATH“
+     .start__untertitel     Satz unter dem Titel
+     .start__aktionen       Neu starten / Fortsetzen
+     .start__footer         durchsichtige Fußzeile unten
+     .start__link           Über PATH / Hilfe in der Fußzeile
+     .start__hintergrund    großes durchsichtiges Logo rechts unten
+
+   Alle var(--…) kommen aus styles/tokens.css.
+   ===================================================================== */
+
 .start {
+  position: relative;
+  display: flex;
+  flex-direction: column; /* Topbar oben, Inhalt in der Mitte, Fußzeile ganz unten */
   min-height: 100vh;
+  overflow: hidden; /* Hintergrund-Logo darf nicht über den Rand Scrollbalken erzeugen */
 }
 
 .start__main {
-  max-width: 960px;
+  position: relative;
+  z-index: 1; /* über dem Hintergrund-Logo */
+  flex: 1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-7);
+  max-width: 820px;
   margin: 0 auto;
-  padding: 96px var(--space-5);
-  text-align: center;
+  padding: var(--space-7) var(--space-5);
 }
 
-.start__title {
-  font-size: 94px;
-  font-weight: 400;
+/* ---------- Pfad ---------- */
+
+.start__pfad {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start__punkt {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid var(--primary);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+/* Verbindungslinie zum nächsten Punkt */
+.start__punkt:not(:last-child) {
+  margin-bottom: 30px;
+}
+
+.start__punkt:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 2.5px);
+  left: 50%;
+  width: 2px;
+  height: 30px;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.start__punkt--start {
+  border-color: var(--logo-primary);
+  background: var(--logo-primary);
+}
+
+.start__punkt--ziel {
+  border-color: var(--logo-amber);
+  background: var(--logo-amber);
+}
+
+/* ---------- Titel ----------
+   Gleiche Proportion wie das Logo in der Topbar (Logo.css: Zeichen 48px, Schrift 30px → 1,6 : 1).
+   Größe nur über font-size ändern – Zeichen und Abstand wachsen mit. */
+
+.start__titel {
+  display: flex;
+  align-items: center;
+  gap: 0.27em;
+  margin: 0;
+  font-size: 60px;
+  font-weight: 700;
   line-height: 1;
-  color: var(--primary);
+  color: var(--logo-primary); /* wie im Logo – auch im dunklen Modus */
 }
 
-.start__subtitle {
-  margin-top: var(--space-4);
+.start__logo {
+  height: 1.6em;
+  width: auto;
+}
+
+.start__untertitel {
+  max-width: 520px;
+  margin: var(--space-4) 0 0;
   font-size: 18px;
+  line-height: 1.5;
   color: var(--muted);
 }
 
-.start__actions {
+/* ---------- Knöpfe ---------- */
+
+.start__aktionen {
   display: flex;
-  justify-content: center;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-top: var(--space-7);
+  margin-top: var(--space-6);
 }
 
+/* ---------- Fußzeile ---------- */
+
+.start__footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-5) var(--space-6);
+  background: transparent;
+}
+
+.start__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.start__link--hilfe {
+  color: var(--primary);
+}
+
+.start__link:hover {
+  text-decoration: underline;
+}
+
+.start__link-symbol {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Hintergrund-Logo ---------- */
+
+.start__hintergrund {
+  position: absolute;
+  right: 6vw;
+  bottom: 6vh;
+  width: clamp(140px, 18vw, 260px);
+  height: auto;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+/* auf Schwarz etwas deutlicher, sonst ist das Lila kaum zu sehen */
+:root[data-theme='dunkel'] .start__hintergrund {
+  opacity: 0.22;
+}
+
+/* ---------- Handy ---------- */
+
 @media (max-width: 600px) {
-  .start__title {
-    font-size: 64px;
+  .start__main {
+    grid-template-columns: 1fr;
+    padding-top: var(--space-7);
+  }
+
+  .start__pfad {
+    display: none;
+  }
+
+  .start__titel {
+    font-size: 44px;
   }
 }

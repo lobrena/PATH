@@ -1,28 +1,44 @@
-import { useState } from 'react'
+/**
+ * Stammdaten.jsx – Schritt 1: Stammdaten
+ * =====================================================================
+ *
+ * Angaben zur:zum Praktikant:in und zur:zum Patient:in.
+ * In der PDF stehen sie auf dem Deckblatt (links Praktikant:in, rechts Patient:in).
+ *
+ * DATENSCHUTZ
+ *   Keine Namen, Geburtsdaten oder Adressen der Patient:innen – nur Alter
+ *   und Geschlecht (Hinweis im Info-Pinguin der Karte).
+ *
+ * GESPEICHERT (state/DokuContext.jsx, Namen wie in export/inhalt.js)
+ *   'stammdaten.vorname' / 'nachname' / 'kennzahl'
+ *   'stammdaten.befunddatum'   → 'JJJJ-MM-TT' (aus dem Datumsfeld)
+ *   'stammdaten.setting' / 'alter' / 'geschlecht' / 'diagnose'
+ *   'stammdaten.anordnung' / 'medikamente' / 'zusatzinfo'
+ *   'stammdaten.diagnose' wird auch als Titel in der Seitenleiste angezeigt.
+ */
+
+import { useFeld } from '../state/DokuContext.jsx'
 import Card from '../components/Card.jsx'
 import TextInput from '../components/TextInput.jsx'
 import TextArea from '../components/TextArea.jsx'
 import ChoiceChips from '../components/ChoiceChips.jsx'
 
-// Inhalt von Schritt 1: Stammdaten
 export default function Stammdaten() {
-    // ---------- Teil 1: React merkt sich die Werte ----------
     // Praktikant:in
-    const [vorname, setVorname] = useState('')
-    const [nachname, setNachname] = useState('')
-    const [kennzahl, setKennzahl] = useState('')
-    const [befunddatum, setBefunddatum] = useState('')
+    const [vorname, setVorname] = useFeld('stammdaten.vorname')
+    const [nachname, setNachname] = useFeld('stammdaten.nachname')
+    const [kennzahl, setKennzahl] = useFeld('stammdaten.kennzahl')
+    const [befunddatum, setBefunddatum] = useFeld('stammdaten.befunddatum')
 
     // Patient:in
-    const [setting, setSetting] = useState('')
-    const [alter, setAlter] = useState('')
-    const [geschlecht, setGeschlecht] = useState('')
-    const [diagnose, setDiagnose] = useState('')
-    const [anordnung, setAnordnung] = useState('')
-    const [medikamente, setMedikamente] = useState('')
-    const [zusatzinfo, setZusatzinfo] = useState('')
+    const [setting, setSetting] = useFeld('stammdaten.setting')
+    const [alter, setAlter] = useFeld('stammdaten.alter')
+    const [geschlecht, setGeschlecht] = useFeld('stammdaten.geschlecht')
+    const [diagnose, setDiagnose] = useFeld('stammdaten.diagnose')
+    const [anordnung, setAnordnung] = useFeld('stammdaten.anordnung')
+    const [medikamente, setMedikamente] = useFeld('stammdaten.medikamente')
+    const [zusatzinfo, setZusatzinfo] = useFeld('stammdaten.zusatzinfo')
 
-    // ---------- Teil 2: Felder anzeigen ----------
     return (
         <div className="card-stack">
             <Card title="Praktikant:in">

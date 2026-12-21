@@ -1,14 +1,34 @@
+/* =====================================================================
+   StepLayout.css – Styles für components/StepLayout.jsx
+   =====================================================================
+
+   AUFBAU
+     .app__body   Seitenleiste links + Inhalt rechts nebeneinander
+     .step        Inhalt rechts: nimmt den ganzen restlichen Platz ein
+                  (flex: 1) – wird also automatisch breiter, wenn die
+                  Seitenleiste eingeklappt ist
+     .step__header / __content / __nav   Titel, Inhalt, Zurück/Weiter
+     .step__abschluss                     Haken „Schritt abgeschlossen“
+     .step__mobile-progress               nur am Handy sichtbar
+
+   Alle var(--…) kommen aus styles/tokens.css.
+   ===================================================================== */
+
+/* Seitenleiste und Inhalt nebeneinander */
 .app__body {
   display: flex;
   align-items: flex-start;
 }
 
+/* Inhalt: restliche Breite, aber höchstens 1140px (sonst werden Zeilen zu lang) */
 .step {
   flex: 1;
-  min-width: 0;
+  min-width: 0; /* verhindert, dass breite Inhalte (Tabellen) die Seite sprengen */
   max-width: 1140px;
-  padding: var(--space-6) var(--space-6) var(--space-5) var(--space-7);
+  padding: var(--space-6) var(--space-6) var(--space-6) var(--space-7);
 }
+
+/* ---------- Titel ---------- */
 
 .step__eyebrow {
   font-size: 12px;
@@ -30,32 +50,69 @@
   color: var(--muted);
 }
 
+/* ---------- Inhalt: Karten untereinander ---------- */
+
 .step__content {
   margin-top: var(--space-5);
   display: grid;
   gap: var(--space-5);
 }
 
+/* ---------- Haken „Schritt abgeschlossen“ ----------
+   Ganze Fläche ist klickbar (label um die Checkbox).
+   Angehakt: grün hinterlegt (Farben aus tokens.css: --success). */
+
+.step__abschluss {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.step__abschluss input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--primary); /* Farbe des Häkchens im Kästchen */
+  cursor: pointer;
+}
+
+.step__abschluss strong {
+  display: block;
+  font-size: 15px;
+}
+
+.step__abschluss-text {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.step__abschluss.is-abgeschlossen {
+  border-color: var(--success);
+  background: var(--success-light);
+}
+
+/* ---------- Zurück / Weiter ---------- */
+
 .step__nav {
   display: flex;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-top: var(--space-6);
+  margin-top: var(--space-5);
   padding-top: var(--space-5);
   border-top: 1px solid var(--border);
 }
 
-.step__footnote {
-  margin-top: var(--space-4);
-  font-size: 12px;
-  color: var(--faint);
-}
+/* ---------- Handy (≤ 900px): statt Seitenleiste eine Fortschrittsanzeige oben ---------- */
 
-.step__footnote a {
-  color: inherit;
-}
-
-/* ---------- Handy ---------- */
 .step__mobile-progress {
   display: none;
 }
@@ -87,6 +144,7 @@
     background: var(--accent);
   }
 
+  /* „Schritt x von y“ steht schon in der Fortschrittsanzeige */
   .step__eyebrow {
     display: none;
   }
@@ -95,6 +153,7 @@
     font-size: 24px;
   }
 
+  /* Knöpfe untereinander, „Weiter“ oben */
   .step__nav {
     flex-direction: column-reverse;
   }

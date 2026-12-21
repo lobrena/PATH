@@ -1,0 +1,192 @@
+/* =====================================================================
+   Abschluss.css – Styles für steps/Abschluss.jsx
+   =====================================================================
+
+   KLASSEN
+     .abschluss__liste / __schritt / __status   Übersicht der Schritte
+     .abschluss__optionen / __option            Auswahl PDF / XML
+     .abschluss__knopf                          Knopf „Exportieren“
+     .abschluss__meldung--ok / --fehler         Rückmeldung nach dem Export
+
+   Alle Farben kommen aus styles/tokens.css.
+   ===================================================================== */
+
+/* ---------- Übersicht ---------- */
+
+.abschluss__liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.abschluss__schritt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.abschluss__schritt:last-child {
+  border-bottom: none;
+}
+
+.abschluss__schritt a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.abschluss__schritt a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+/* Status als kleines Etikett – Farben wie in der Seitenleiste */
+.abschluss__status {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.abschluss__status--abgeschlossen {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.abschluss__status--bearbeitung {
+  background: var(--accent-light);
+  color: var(--accent-dark);
+}
+
+.abschluss__status--offen {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.abschluss__hinweis {
+  margin-top: var(--space-3);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Auswahl PDF / XML ---------- */
+
+.abschluss__optionen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+/* ganze Kachel klickbar (label um die Checkbox) */
+.abschluss__option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  cursor: pointer;
+}
+
+.abschluss__option.is-gewaehlt {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.abschluss__option input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.abschluss__option strong {
+  display: block;
+  font-size: 16px;
+}
+
+.abschluss__beschreibung {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Knopf ---------- */
+
+.abschluss__aktion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.abschluss__knopf {
+  height: 46px;
+  padding: 0 28px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--white);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.abschluss__knopf:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.abschluss__knopf:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.abschluss__klein {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Rückmeldung ---------- */
+
+.abschluss__meldung {
+  margin-top: var(--space-3);
+  font-size: 14px;
+}
+
+.abschluss__meldung:empty {
+  display: none;
+}
+
+.abschluss__meldung--ok {
+  color: var(--text);
+}
+
+.abschluss__meldung--ok::before {
+  content: '✓ ';
+  font-weight: 700;
+  color: var(--success);
+}
+
+.abschluss__meldung--fehler {
+  color: var(--danger);
+}
+
+/* ---------- Handy ---------- */
+@media (max-width: 600px) {
+  .abschluss__optionen {
+    grid-template-columns: 1fr;
+  }
+
+  .abschluss__knopf {
+    width: 100%;
+  }
+}

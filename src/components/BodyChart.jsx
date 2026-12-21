@@ -1,6 +1,50 @@
+/**
+ * BodyChart.jsx – Body Chart (1.4): Symptome in vier Körperansichten einzeichnen
+ * =====================================================================
+ *
+ * ZWECK
+ *   Die Studierenden markieren Symptome mit Kreis / Oval, zeichnen Narben
+ *   mit dem Stift, haken befragte symptomfreie Zonen ab (✓) und beschreiben
+ *   jedes Symptom darunter in der Symptom-Liste.
+ *
+ * VERWENDET IN
+ *   - steps/Anamnese.jsx  (gespeichert unter 'anamnese.bodyChart')
+ *   Die gleichen Daten nutzen auch data/symptome.js (Symptom-Nummern für
+ *   VAS/NRS) und export/pdfExport.js (Zeichnung in der PDF).
+ *
+ * DATENFORMAT (value)
+ *   {
+ *     elemente: [
+ *       { id, typ: 'form',  ansicht, cx, cy, rx, ry, winkel, farbe, nummer },  Kreis / Oval
+ *       { id, typ: 'linie', ansicht, punkte: [[x, y], …], farbe, nummer },     Stift
+ *       { id, typ: 'check', ansicht, x, y, farbe: null, nummer: null },        ✓ nicht betroffen
+ *     ],
+ *     texte: { 1: 're. Hüfte ventral, ziehend …', 2: '…' }   Symptom-Liste, nach Nummer
+ *   }
+ *   ansicht = 'vorne' | 'links' | 'hinten' | 'rechts'; Koordinaten im Bild 200 × 430
+ *   farbe   = id aus data/symptome.js (FARBEN); nummer = null → ohne Nummer
+ *
+ * AUFBAU
+ *   1. Werkzeugleiste (Kreis, Oval, Zeichnen, Nicht betroffen, Bearbeiten,
+ *      Rückgängig, Zeichnung löschen)
+ *   2. Farbe + Nummer – für die nächste Form oder das gewählte Element
+ *   3. vier Ansichten (Umrisse aus data/koerper.js)
+ *   4. Symptom-Liste mit Info-Pinguin und „+ Zusammenhang …“
+ *
+ * TECHNISCHE HINWEISE
+ *   - Pointer-Events → funktioniert mit Maus, Finger und Stift (Tablet).
+ *   - Texte der Symptom-Liste bleiben erhalten, auch wenn die Zeichnung
+ *     gelöscht wird; „Rückgängig“ betrifft nur die Zeichnung.
+ *   - Der Verlauf für „Rückgängig“ liegt nur im Arbeitsspeicher (geht beim
+ *     Schrittwechsel verloren); danach entfernt „Rückgängig“ das letzte Element.
+ *
+ * Styles: BodyChart.css
+ */
+
 import { useLayoutEffect, useRef, useState } from 'react'
 import { KOERPER } from '../data/koerper.js'
 import { FARBEN, farbWert } from '../data/symptome.js'
+import InfoTip from './InfoTip.jsx'
 import './BodyChart.css'
 
 // Werkzeuge in der Leiste
@@ -12,7 +56,7 @@ const WERKZEUGE = [
   { id: 'bearbeiten', label: 'Bearbeiten' },
 ]
 
-// Die vier Ansichten. seiten = wo rechts/links der Patientin im Bild ist.
+// Die vier Ansichten. seiten = wo rechts/links der Patient:in im Bild ist (nur vorne/hinten beschriftet).
 const ANSICHTEN = [
   { id: 'vorne', titel: 'vorne', seiten: ['R', 'L'] },
   { id: 'links', titel: 'links' },
@@ -29,28 +73,26 @@ const HINWEISE = {
   bearbeiten: 'Element anklicken, um Nummer oder Farbe zu ändern oder es zu löschen',
 }
 
-/*
-  Body Chart mit Formen, Zeichnen, Häkchen und Symptom-Liste.
-
-  value = {
-    elemente: [ { id, typ: 'form' | 'linie' | 'check', ansicht, …, farbe, nummer } ],
-    texte:    { 1: 're. Hüfte ventral, ziehend …', 2: '…' }
-  }
-  onChange = wird mit dem neuen value aufgerufen
-*/
+/**
+ * @param {Object}   props
+ * @param {string}   [props.label='Body Chart']  für Screenreader (aria-label)
+ * @param {Object}   props.value     siehe DATENFORMAT oben
+ * @param {Function} props.onChange  bekommt den neuen value
+ */
 export default function BodyChart({ label = 'Body Chart', value, onChange }) {
-  // Startwert: leere Body Chart (auch wenn noch [] gespeichert ist)
+  // leere Body Chart, solange nichts (oder noch das alte Format []) gespeichert ist
   const daten = value && !Array.isArray(value) ? value : { elemente: [], texte: {} }
   const { elemente, texte } = daten
 
   const [werkzeug, setWerkzeug] = useState('kreis')
-  const [farbe, setFarbe] = useState('gelb')
+  const [farbe, setFarbe] = useState(FARBEN[0].id) // erste Farbe aus data/symptome.js
   const [nummerManuell, setNummerManuell] = useState(null) // null = automatisch, 0 = ohne Nummer
   const [auswahl, setAuswahl] = useState(null) // id des gewählten Elements
   const [entwurf, setEntwurf] = useState(null) // Form, die gerade gezogen wird
   const [verlauf, setVerlauf] = useState([]) // frühere Stände der Zeichnung, für „Rückgängig“
 
-  // Alle vergebenen Nummern (aus Zeichnung und Symptom-Liste), sortiert
+  // Alle vergebenen Nummern (aus Zeichnung und Symptom-Liste), sortiert.
+  // Auch Nummern nur mit Text zählen (z. B. „Schwäche“ ohne Einzeichnung, siehe Handbuch).
   const nummern = [
     ...new Set([
       ...elemente.filter((el) => el.nummer != null).map((el) => el.nummer),
@@ -81,6 +123,7 @@ export default function BodyChart({ label = 'Body Chart', value, onChange }) {
     setVerlauf((alt) => alt.slice(0, -1))
     setAuswahl(null)
   }
+
   function setText(nummer, text) {
     onChange({ ...daten, texte: { ...texte, [nummer]: text } })
   }
@@ -101,8 +144,8 @@ export default function BodyChart({ label = 'Body Chart', value, onChange }) {
     setAuswahl(null)
   }
 
-  // ---------- Maus / Finger ----------
-  // Bildschirm-Position → Position im Bild (200 × 430)
+  // ---------- Maus / Finger / Stift ----------
+  // Bildschirm-Position → Position im Bild (200 × 430), unabhängig von der Anzeigegröße
   function punktImBild(event, svg) {
     const p = svg.createSVGPoint()
     p.x = event.clientX
@@ -122,7 +165,7 @@ export default function BodyChart({ label = 'Body Chart', value, onChange }) {
       hinzufuegen({ typ: 'check', ansicht, x: p.x, y: p.y })
       return
     }
-    svg.setPointerCapture(event.pointerId)
+    svg.setPointerCapture(event.pointerId) // Ziehen geht weiter, auch wenn man kurz aus dem Bild rutscht
     setEntwurf({ ansicht, start: p, ende: p, punkte: [p] })
   }
 
@@ -130,6 +173,7 @@ export default function BodyChart({ label = 'Body Chart', value, onChange }) {
     if (!entwurf || entwurf.ansicht !== ansicht) return
     const p = punktImBild(event, event.currentTarget)
     const letzter = entwurf.punkte[entwurf.punkte.length - 1]
+    // nur Punkte mit etwas Abstand speichern → weniger Daten, glattere Linie
     const punkte = Math.hypot(p.x - letzter.x, p.y - letzter.y) > 1.5 ? [...entwurf.punkte, p] : entwurf.punkte
     setEntwurf({ ...entwurf, ende: p, punkte })
   }
@@ -163,7 +207,7 @@ export default function BodyChart({ label = 'Body Chart', value, onChange }) {
             {w.label}
           </button>
         ))}
-        <span className="bodychart__spacer" />
+        <span className="bodychart__spacer" /> {/* schiebt Rückgängig / Löschen nach rechts */}
         <button type="button" className="bodychart__action" onClick={rueckgaengig} disabled={verlauf.length === 0 && elemente.length === 0}>
           Rückgängig
         </button>
@@ -180,7 +224,7 @@ export default function BodyChart({ label = 'Body Chart', value, onChange }) {
         </button>
       </div>
 
-      {/* ---------- Farbe + Nummer: für die nächste Form oder für das gewählte Element ---------- */}
+      {/* ---------- Farbe + Nummer: für die nächste Form oder für das gewählte Element (nicht bei ✓) ---------- */}
       {(gewaehlt ? gewaehlt.typ !== 'check' : ['kreis', 'oval', 'stift'].includes(werkzeug)) && (
         <div className="bodychart__optionen">
           {gewaehlt && <span className="bodychart__optionen-titel">Auswahl:</span>}
@@ -301,9 +345,16 @@ export default function BodyChart({ label = 'Body Chart', value, onChange }) {
 
       <p className="bodychart__hinweis">{HINWEISE[werkzeug]}</p>
 
-      {/* ---------- Symptom-Liste ---------- */}
+      {/* ---------- Symptom-Liste: eine Zeile pro Nummer ---------- */}
       <div className="bodychart__symptome">
-        <h3 className="bodychart__symptome-titel">Symptome</h3>
+        <div className="bodychart__symptome-kopf">
+          <h3 className="bodychart__symptome-titel">Symptome</h3>
+          <InfoTip label="Info zu Symptome">
+            Bei mehr als einem Symptom, überlegen Sie ob ein funktioneller oder neurophysiologischer Zusammenhang
+            bestehen kann (z.B.: 1≠2; 2=3)
+          </InfoTip>
+        </div>
+
         {nummern.length === 0 && <p className="bodychart__leer">Noch keine Symptome eingezeichnet.</p>}
         {nummern.map((n) => {
           const erstes = elemente.find((el) => el.nummer === n)
@@ -314,6 +365,7 @@ export default function BodyChart({ label = 'Body Chart', value, onChange }) {
               farbe={erstes ? farbWert(erstes.farbe) : null}
               text={texte[n] ?? ''}
               onChange={(t) => setText(n, t)}
+              // entfernen nur bei Zeilen ohne Einzeichnung – sonst über „Bearbeiten“ in der Grafik
               onEntfernen={
                 erstes
                   ? null
@@ -326,6 +378,7 @@ export default function BodyChart({ label = 'Body Chart', value, onChange }) {
             />
           )
         })}
+        {/* neue Zeile ohne Einzeichnung, z. B. für Zusammenhänge oder „Schwäche“ */}
         <button type="button" className="bodychart__action bodychart__neu" onClick={() => setText(naechsteNummer, '')}>
           + Zusammenhang der Zeichen und Symptome
         </button>
@@ -336,7 +389,7 @@ export default function BodyChart({ label = 'Body Chart', value, onChange }) {
 
 // ---------- Hilfsfunktionen ----------
 
-// Aus einer Zieh-Bewegung wird eine Form oder Linie
+// Aus einer Zieh-Bewegung wird eine Form oder Linie; kurzer Klick (< 4) = kleine Standardform
 function elementAusEntwurf(werkzeug, { ansicht, start: a, ende: b, punkte }) {
   const lang = Math.hypot(b.x - a.x, b.y - a.y)
   const mitte = { cx: r1((a.x + b.x) / 2), cy: r1((a.y + b.y) / 2) }
@@ -357,6 +410,7 @@ function elementAusEntwurf(werkzeug, { ansicht, start: a, ende: b, punkte }) {
   return null
 }
 
+/** auf eine Nachkommastelle runden (kleinere gespeicherte Daten) */
 const r1 = (z) => Math.round(z * 10) / 10
 
 // Wo die Nummer steht: in der Mitte der Form bzw. am Ende der Linie
@@ -433,7 +487,7 @@ function WerkzeugIcon({ id, farbe }) {
   )
 }
 
-// Pfeil-Symbol für die Knöpfe: beide gleich, der untere nur gedreht
+// Pfeil-Symbol für die Knöpfe: beide gleich gezeichnet, der untere nur gedreht
 function Pfeil({ unten = false }) {
   return (
     <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" style={unten ? { transform: 'rotate(180deg)' } : undefined}>
@@ -447,6 +501,8 @@ function SymptomZeile({ nummer, farbe, text, onChange, onEntfernen }) {
   const feld = useRef(null)
   const cursor = useRef(null) // wohin der Cursor nach dem Einfügen springt
 
+  // Höhe an den Text anpassen und ggf. Cursor hinter den eingefügten Pfeil setzen.
+  // useLayoutEffect statt useEffect → kein kurzes Springen der Höhe.
   useLayoutEffect(() => {
     const el = feld.current
     el.style.height = 'auto'
@@ -467,7 +523,7 @@ function SymptomZeile({ nummer, farbe, text, onChange, onEntfernen }) {
     onChange(text.slice(0, anfang) + zeichen + text.slice(ende))
   }
 
-  // Knopf klicken, ohne dass das Textfeld den Cursor verliert
+  // Knopf klicken, ohne dass das Textfeld den Cursor verliert (sonst wüsste einfuegen() nicht, wohin)
   const fokusBehalten = (e) => e.preventDefault()
 
   return (

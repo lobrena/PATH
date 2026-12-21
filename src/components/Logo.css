@@ -5,16 +5,17 @@
   text-decoration: none;
 }
 
+/* Bildmarke: Höhe fest, Breite ergibt sich aus dem Seitenverhältnis */
 .logo__mark {
-  width: 48px;
   height: 48px;
+  width: auto;
   flex: none;
 }
 
 .logo__name {
   font-size: 30px;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--logo-primary); /* bleibt auch im dunklen Modus das Original-Lila */
   line-height: 1;
 }
 

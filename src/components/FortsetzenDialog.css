@@ -1,0 +1,88 @@
+/**
+ * FortsetzenDialog.css – Dialog „Dokumentation fortsetzen“ (Startseite)
+ *
+ * Klassen
+ *   .fortsetzen            der Dialog (natives <dialog>)
+ *   .fortsetzen__titel     Überschrift
+ *   .fortsetzen__optionen  die beiden Wahlmöglichkeiten
+ *   .fortsetzen__option    eine Wahlmöglichkeit (Titel fett + Beschreibung)
+ *   .fortsetzen__fehler    Fehlermeldung, wenn eine Datei nicht passt
+ *   .fortsetzen__hinweis   Datenschutz-Hinweis
+ *   .fortsetzen__fuss      Zeile mit „Abbrechen“
+ */
+
+.fortsetzen {
+  width: min(520px, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+}
+
+.fortsetzen::backdrop {
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+.fortsetzen__titel {
+  margin: 0 0 var(--space-5);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.fortsetzen__optionen {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.fortsetzen__option {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fortsetzen__option:hover:not(:disabled),
+.fortsetzen__option:focus-visible {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.fortsetzen__option:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.fortsetzen__option span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.fortsetzen__fehler {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--danger-light);
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.fortsetzen__hinweis {
+  margin: var(--space-4) 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.fortsetzen__fuss {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-5);
+}

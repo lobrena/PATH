@@ -1,0 +1,27 @@
+/* =====================================================================
+   TextFeld.css – nur für TextFeld mit Info-Pinguin (components/TextFeld.jsx)
+   =====================================================================
+
+   KLASSEN
+     .textfeld          Titelzeile + Textfeld untereinander
+     .textfeld__kopf    Titel links, Pinguin rechts (wie .card__header)
+
+   Der Titel selbst verwendet .field__label aus TextArea.css.
+
+   Ohne `info` wird diese Datei nicht gebraucht: dann zeichnet TextArea
+   den Titel selbst.
+   ===================================================================== */
+
+.textfeld {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.textfeld__kopf {
+  position: relative; /* die Info-Blase richtet sich an dieser Zeile aus */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 40px; /* Pinguin in voller Größe, wie in den Karten */
+}

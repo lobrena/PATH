@@ -1,27 +1,65 @@
-import { Link } from 'react-router-dom'
+/**
+ * StepLayout.jsx – Rahmen für jeden Schritt der Dokumentation
+ * =====================================================================
+ *
+ * ZWECK
+ *   Gleicher Aufbau für alle Schritte:
+ *     Topbar (oben)
+ *     Seitenleiste (links, ein-/ausklappbar – siehe Sidebar.jsx)
+ *     Titel des Schritts, Inhalt,
+ *     Haken „Schritt abgeschlossen“ (Selbsteinschätzung), Knöpfe Zurück / Weiter
+ *     Handbuch (Pop-up oder Panel rechts – siehe HandbuchAnzeige.jsx)
+ *   Der eigentliche Inhalt eines Schritts (z. B. steps/Anamnese.jsx)
+ *   kommt über „children“ hinein.
+ *
+ * DATENFORMAT (im gemeinsamen Speicher, siehe state/DokuContext.jsx)
+ *   'abgeschlossen.<slug>' → true, wenn „Schritt abgeschlossen“ angehakt ist.
+ *   Die Seitenleiste zeigt den Schritt dann als abgeschlossen
+ *   (siehe data/schrittStatus.js).
+ *
+ * HANDBUCH
+ *   HandbuchProvider umschließt die ganze Seite, damit jeder Handbuch-Knopf
+ *   in den Karten den Eintrag öffnen kann. Bleibt beim Schrittwechsel
+ *   erhalten → ein angedocktes Panel bleibt offen.
+ *
+ * VERWENDET IN
+ *   - pages/StepPage.jsx
+ *
+ * Styles: StepLayout.css
+ */
+
 import Topbar from './Topbar.jsx'
 import Sidebar from './Sidebar.jsx'
 import Button from './Button.jsx'
+import HandbuchAnzeige from './HandbuchAnzeige.jsx'
+import { HandbuchProvider } from '../state/HandbuchContext.jsx'
 import { STEPS } from '../data/steps.js'
+import { abschlussName } from '../data/schrittStatus.js'
+import { useFeld } from '../state/DokuContext.jsx'
 import './StepLayout.css'
 
-/*
-  Rahmen für jeden Schritt: Topbar, Seitenleiste, Titel, Inhalt, Zurück/Weiter.
-  Der eigentliche Inhalt eines Schritts kommt über "children" hinein.
-*/
+/**
+ * @param {Object} props
+ * @param {number} props.index     Nummer des aktuellen Schritts in STEPS (0 = erster)
+ * @param {import('react').ReactNode} props.children  Inhalt des Schritts
+ */
 export default function StepLayout({ index, children }) {
   const step = STEPS[index]
-  const prev = STEPS[index - 1]
-  const next = STEPS[index + 1]
+  const prev = STEPS[index - 1] // vorheriger Schritt (fehlt beim ersten)
+  const next = STEPS[index + 1] // nächster Schritt (fehlt beim letzten)
+
+  // Haken „Schritt abgeschlossen“ – eigener Wert für jeden Schritt
+  const [abgeschlossen, setAbgeschlossen] = useFeld(abschlussName(step), false)
 
   return (
+    <HandbuchProvider>
     <div className="app">
       <Topbar />
       <div className="app__body">
         <Sidebar currentIndex={index} />
 
         <main className="step">
-          {/* Nur auf dem Handy sichtbar: kompakte Fortschrittsanzeige */}
+          {/* Nur auf dem Handy sichtbar (statt der Seitenleiste): kompakte Fortschrittsanzeige */}
           <div className="step__mobile-progress">
             <span>
               Schritt {index + 1} von {STEPS.length}
@@ -31,16 +69,33 @@ export default function StepLayout({ index, children }) {
             </div>
           </div>
 
+          {/* Titel des Schritts (aus data/steps.js) */}
           <header className="step__header">
             <p className="step__eyebrow">
               Schritt {index + 1} von {STEPS.length}
             </p>
             <h1>{step.title}</h1>
-            <p className="step__subtitle">{step.subtitle}</p>
+            {step.subtitle && <p className="step__subtitle">{step.subtitle}</p>}
           </header>
 
+          {/* Inhalt des Schritts */}
           <div className="step__content">{children}</div>
 
+          {/* Selbsteinschätzung: erst mit diesem Haken gilt der Schritt als abgeschlossen.
+              Nicht bei Schritten mit ohneHaken (siehe data/steps.js). */}
+          {!step.ohneHaken && (
+              <label className={`step__abschluss${abgeschlossen ? ' is-abgeschlossen' : ''}`}>
+                <input type="checkbox" checked={abgeschlossen} onChange={(e) => setAbgeschlossen(e.target.checked)} />
+                <span>
+                <strong>Schritt abgeschlossen</strong>
+                <span className="step__abschluss-text">
+                  Selbsteinschätzung: Ich habe diesen Schritt vollständig bearbeitet.
+                </span>
+              </span>
+              </label>
+          )}
+
+          {/* Zurück / Weiter – beim ersten Schritt zurück zur Startseite */}
           <nav className="step__nav" aria-label="Schritt-Navigation">
             {prev ? (
               <Button variant="secondary" to={`/schritt/${prev.slug}`}>
@@ -61,11 +116,11 @@ export default function StepLayout({ index, children }) {
               </Button>
             )}
           </nav>
-          <p className="step__footnote">
-            <Link to="/">PATH</Link> · Prototyp – Eingaben werden noch nicht gespeichert
-          </p>
         </main>
+
+        <HandbuchAnzeige />
       </div>
     </div>
+    </HandbuchProvider>
   )
 }

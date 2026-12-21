@@ -8,26 +8,48 @@
  *   Damit Nummern und Farben überall gleich sind, stehen sie hier an einer Stelle.
  *
  * VERWENDET IN
- *   - components/BodyChart.jsx → FARBEN, farbWert
+ *   - components/BodyChart.jsx, components/HaltungsGrafik.jsx → FARBEN, farbWert
+ *   - export/pdfExport.js → farbWert (Zeichnungen in der PDF)
  *   - steps/Anamnese.jsx       → symptomListe (für die VAS/NRS-Skala)
  */
 
 /**
- * Die 5 Farben, die man in der Body Chart für Symptome wählen kann.
+ * Die 8 Farben, die man in Body Chart (1.4) und Haltungs-Grafik (3.1) wählen kann.
+ * Aus dem Moodboard, Reihenfolge wie dort; Grün = Grün aus dem PATH-Logo.
+ * Die erste Farbe ist beim Zeichnen vorausgewählt.
  * id   = wird gespeichert (nicht ändern, sonst passen gespeicherte Daten nicht mehr)
- * name = wird angezeigt
- * wert = Farbe auf dem Bildschirm (darf geändert werden)
+ * name = wird angezeigt (Tooltip)
+ * wert = Farbe auf dem Bildschirm und in der PDF (darf geändert werden)
+ *
+ * Im dunklen Modus bekommen die Zeichnungen eine feine helle Kontur, damit
+ * auch Aubergine, Navy und Waldgrün sichtbar bleiben (styles/dunkelmodus.css).
  */
 export const FARBEN = [
-  { id: 'gelb', name: 'Gelb', wert: '#F4B400' },
-  { id: 'blau', name: 'Blau', wert: '#4A86E8' },
-  { id: 'rot', name: 'Rot', wert: '#D93B3B' },
-  { id: 'lila', name: 'Lila', wert: '#8E44AD' },
-  { id: 'tuerkis', name: 'Türkis', wert: '#12A4A0' },
+  { id: 'altrosa', name: 'Altrosa', wert: '#D48D8D' },
+  { id: 'himbeere', name: 'Himbeere', wert: '#AD3867' },
+  { id: 'mauve', name: 'Mauve', wert: '#BE96AE' },
+  { id: 'aubergine', name: 'Aubergine', wert: '#462345' },
+  { id: 'hellblau', name: 'Hellblau', wert: '#B4C5D7' },
+  { id: 'navy', name: 'Navy', wert: '#1D2C49' },
+  { id: 'gruen', name: 'Grün', wert: '#A3CF3E' },
+  { id: 'waldgruen', name: 'Waldgrün', wert: '#315235' },
 ]
 
+/**
+ * Frühere Farb-ids → heutige. Dokumentationen, die vor der Farbänderung
+ * gespeichert wurden, bekommen so automatisch die ähnlichste neue Farbe.
+ */
+const ALTE_IDS = {
+  gelb: 'altrosa',
+  rot: 'himbeere',
+  blau: 'hellblau',
+  magenta: 'mauve',
+  lila: 'mauve',
+  tuerkis: 'gruen',
+}
+
 /** Farb-id → Farbwert. Unbekannte id → Grau. */
-export const farbWert = (id) => FARBEN.find((f) => f.id === id)?.wert ?? '#A69FAF'
+export const farbWert = (id) => FARBEN.find((f) => f.id === (ALTE_IDS[id] ?? id))?.wert ?? '#A69FAF'
 
 /**
  * Liefert alle Symptome aus den Daten der Body Chart, sortiert nach Nummer.

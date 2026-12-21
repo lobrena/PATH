@@ -1,15 +1,53 @@
+/* =====================================================================
+   Sidebar.css – Styles für components/Sidebar.jsx
+   =====================================================================
+
+   KLASSEN
+     .sidebar                 die ganze Leiste (bleibt beim Scrollen stehen)
+     .sidebar--eingeklappt    Variante: schmal, nur die Kreise sichtbar
+     .sidebar__kopf           Name der Dokumentation + Knopf « / »
+     .sidebar__umschalten     Knopf zum Ein-/Ausklappen
+     .sidebar__progress       Fortschrittsbalken
+     .steps                   Liste der Schritte
+     .steps__item--abgeschlossen / --bearbeitung / --offen   Status eines Schritts
+     .steps__item.is-aktuell  der gerade geöffnete Schritt (hinterlegt)
+
+   BREITEN
+     ausgeklappt: var(--sidebar-width) aus styles/tokens.css
+     eingeklappt: 76px (Kreis 32px + Innenabstand)
+
+   Alle var(--…) kommen aus styles/tokens.css.
+   ===================================================================== */
+
+/* ---------- Grundaufbau ---------- */
+
 .sidebar {
-  position: sticky;
+  position: sticky; /* bleibt beim Scrollen unter der Topbar stehen */
   top: var(--topbar-height);
   height: calc(100vh - var(--topbar-height));
   overflow-y: auto;
+  overflow-x: hidden; /* beim Einklappen nichts seitlich herausragen lassen */
   display: flex;
   flex-direction: column;
   width: var(--sidebar-width);
-  flex: none;
+  flex: none; /* Breite nicht vom Inhalt rechts zusammendrücken lassen */
   padding: var(--space-6) var(--space-5) var(--space-5);
   background: var(--surface);
   border-right: 1px solid var(--border);
+  transition: width 0.2s, padding 0.2s; /* weiches Ein-/Ausklappen */
+}
+
+/* ---------- Kopf: Name + Knopf ---------- */
+
+.sidebar__kopf {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sidebar__titel {
+  min-width: 0; /* erlaubt das Abschneiden langer Namen mit „…“ */
 }
 
 .sidebar__eyebrow {
@@ -20,11 +58,37 @@
   color: var(--faint);
 }
 
+/* Name der Dokumentation (Zuweisungsdiagnose): höchstens 2 Zeilen, sonst „…“ */
 .sidebar__case {
   margin-top: var(--space-1);
   font-size: 17px;
   font-weight: 700;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere; /* lange Wörter umbrechen statt abschneiden */
 }
+
+.sidebar__umschalten {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.sidebar__umschalten:hover {
+  background: var(--primary-light);
+}
+
+/* ---------- Fortschritt ---------- */
 
 .sidebar__progress {
   margin-top: var(--space-4);
@@ -49,6 +113,7 @@
 }
 
 /* ---------- Schritt-Liste ---------- */
+
 .steps {
   list-style: none;
   margin: var(--space-5) 0 0;
@@ -59,18 +124,21 @@
   position: relative;
 }
 
-/* Verbindungslinie zwischen den Kreisen */
+/* senkrechte Verbindungslinie zwischen den Kreisen.
+   Beginnt direkt unter jedem Schritt (top: 100%) und füllt den Abstand
+   bis zum nächsten (18px = margin-bottom des Links) – so passt sie auch
+   bei zweizeiligen Titeln. */
 .steps__item:not(:last-child)::after {
   content: '';
   position: absolute;
   left: 31px;
-  top: 52px;
+  top: 100%;
   height: 18px;
   width: 2px;
   background: var(--border);
 }
 
-.steps__item--done:not(:last-child)::after {
+.steps__item--abgeschlossen:not(:last-child)::after {
   background: var(--primary);
 }
 
@@ -89,10 +157,12 @@
   background: var(--bg);
 }
 
-.steps__item--current a {
+/* gerade geöffneter Schritt: hinterlegt, unabhängig vom Status */
+.steps__item.is-aktuell a {
   background: var(--primary-light);
 }
 
+/* Kreis mit Nummer bzw. Häkchen */
 .steps__circle {
   display: grid;
   place-items: center;
@@ -107,13 +177,15 @@
   background: var(--surface);
 }
 
-.steps__item--done .steps__circle {
+/* abgeschlossen: lila, mit Häkchen */
+.steps__item--abgeschlossen .steps__circle {
   background: var(--primary);
   border-color: var(--primary);
   color: var(--white);
 }
 
-.steps__item--current .steps__circle {
+/* in Bearbeitung: orange */
+.steps__item--bearbeitung .steps__circle {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--white);
@@ -129,38 +201,73 @@
   color: var(--muted);
 }
 
-.steps__item--done .steps__title { color: var(--text); }
-.steps__item--current .steps__title { font-weight: 600; color: var(--primary); }
+.steps__item--abgeschlossen .steps__title,
+.steps__item--bearbeitung .steps__title {
+  color: var(--text);
+}
+
+.steps__item.is-aktuell .steps__title {
+  font-weight: 600;
+  color: var(--primary);
+}
 
 .steps__state {
   font-size: 12px;
   color: var(--faint);
 }
 
-.steps__item--done .steps__state { color: var(--muted); }
-.steps__item--current .steps__state { color: var(--accent-dark); }
-
-/* ---------- Datenschutz-Hinweis unten ---------- */
-.sidebar__privacy {
-  margin-top: auto;
-  display: flex;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--primary-light);
-  color: var(--primary);
+.steps__item--abgeschlossen .steps__state {
+  color: var(--muted);
 }
 
-.sidebar__privacy strong {
-  font-size: 13px;
+.steps__item--bearbeitung .steps__state {
+  color: var(--accent-dark);
 }
 
-.sidebar__privacy p {
-  font-size: 12px;
-  color: var(--text);
+/* ---------- Eingeklappt ---------- */
+
+.sidebar--eingeklappt {
+  width: 76px;
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
 }
 
-/* Auf schmalen Bildschirmen keine Seitenleiste (dort gibt es die Fortschrittsleiste oben) */
+/* Knopf mittig, Name und Fortschritt ausblenden */
+.sidebar--eingeklappt .sidebar__kopf {
+  justify-content: center;
+}
+
+.sidebar--eingeklappt .sidebar__titel,
+.sidebar--eingeklappt .sidebar__progress,
+.sidebar--eingeklappt .sidebar__progress-text {
+  display: none;
+}
+
+/* Kreise mittig */
+.sidebar--eingeklappt .steps__item a {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Verbindungslinie mittig unter den Kreisen */
+.sidebar--eingeklappt .steps__item:not(:last-child)::after {
+  left: calc(50% - 1px);
+}
+
+/* Text unsichtbar, aber für Screenreader weiter vorhanden (statt display: none) */
+.sidebar--eingeklappt .steps__text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Handy ----------
+   Auf schmalen Bildschirmen keine Seitenleiste – dort gibt es die
+   Fortschrittsanzeige oben (siehe StepLayout.jsx / StepLayout.css). */
 @media (max-width: 900px) {
   .sidebar {
     display: none;

@@ -4,6 +4,8 @@
 
    KLASSEN
      .vas              äußerer Rahmen
+     .vas--leer        noch keine Einträge: Skalen ausgegraut, nicht klickbar
+     .vas__leer        Hinweis, solange es keine Einträge gibt
      .vas__auswahl     Zeile mit den Symptom-Knöpfen ①②③
      .vas__zeile       eine Skala: Titel | 0 | Skala | 10, darunter die Werte
      .vas__skala       Klickfläche der Skala (enthält Linie, Striche, Kreise)
@@ -27,6 +29,16 @@
   margin: 0;
   font-size: 14px;
   color: var(--muted);
+}
+
+/* ohne Einträge: Skalen zeigen, aber blass und ohne Klick */
+.vas--leer .vas__skala {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.vas--leer .vas__keine {
+  visibility: hidden; /* „noch kein Wert“ wäre hier doppelt zum Hinweis oben */
 }
 
 /* ---------- Symptom wählen ---------- */
@@ -58,7 +70,7 @@
 
 /* gewähltes Symptom: gefüllt und mit dunklem Ring */
 .vas__symptom[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--farbe) 55%, white);
+  background: color-mix(in srgb, var(--farbe) 55%, var(--white));
   box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--text);
 }
 
@@ -130,7 +142,7 @@
   padding: 0;
   border: 1.5px solid var(--farbe);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--farbe) 55%, white);
+  background: color-mix(in srgb, var(--farbe) 55%, var(--white));
   color: var(--text);
   font: inherit;
   font-size: 13px;
@@ -182,7 +194,7 @@
   height: 20px;
   border: 1.5px solid var(--farbe);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--farbe) 55%, white);
+  background: color-mix(in srgb, var(--farbe) 55%, var(--white));
   font-size: 11px;
   font-weight: 700;
 }
@@ -200,7 +212,7 @@
 
 .vas__wert-weg:hover {
   background: var(--bg);
-  color: #B3261E;
+  color: var(--danger);
 }
 
 /* ---------- Handy ---------- */

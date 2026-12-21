@@ -1,3 +1,16 @@
+/* =====================================================================
+   Topbar.css – Styles für components/Topbar.jsx
+   =====================================================================
+
+   KLASSEN
+     .topbar           Leiste oben, bleibt beim Scrollen stehen
+     .topbar__links    „Über PATH“ / „Hilfe“ (Startseite)
+     .topbar__link     ein Link – technisch ein Knopf, weil er ein Pop-up öffnet
+     .topbar__actions  Status + Speichern-Knöpfe (in den Schritten)
+     .topbar__status / __dot   „Im Browser gespeichert“ mit grünem Punkt
+     .thema-knopf      ☾ / ☀︎ – heller / dunkler Modus (components/ThemaKnopf.jsx)
+   ===================================================================== */
+
 .topbar {
   position: sticky;
   top: 0;
@@ -18,17 +31,27 @@
 
 .topbar__links {
   display: flex;
+  align-items: center;
   gap: var(--space-6);
 }
 
-.topbar__links a {
+/* Knopf, der wie ein Link aussieht */
+.topbar__link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
   font-weight: 500;
-  text-decoration: none;
   color: var(--muted);
+  cursor: pointer;
 }
 
-.topbar__links a:last-child {
+.topbar__link:last-child {
   color: var(--primary);
+}
+
+.topbar__link:hover {
+  text-decoration: underline;
 }
 
 .topbar__actions {
@@ -50,7 +73,31 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--success);
+}
+
+/* ---------- heller / dunkler Modus ---------- */
+
+.thema-knopf {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.thema-knopf:hover {
+  background: var(--primary-light);
+}
+
+.thema-knopf svg {
+  width: 18px;
+  height: 18px;
 }
 
 @media (max-width: 900px) {
@@ -64,7 +111,7 @@
 
 @media (max-width: 600px) {
   .topbar__actions .btn--secondary,
-  .topbar__links a:first-child {
+  .topbar__link:first-child {
     display: none;
   }
 }

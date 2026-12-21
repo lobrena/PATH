@@ -1,3 +1,28 @@
+/* =====================================================================
+   BodyChart.css – Styles für components/BodyChart.jsx
+   =====================================================================
+
+   AUFBAU
+     .bodychart                    ganzer Block (Abstände zwischen den Teilen)
+     .bodychart__toolbar           Werkzeugleiste
+       __tool / __action           Werkzeug-Knopf / Rückgängig, Löschen
+     .bodychart__optionen          Zeile Farbe + Nummer (+ Löschen bei Auswahl)
+       __farbe / __zaehler         Farbkreise / Nummer mit − +
+     .bodychart__ansichten         die vier Ansichten (am Handy 2 × 2)
+       __ansicht                   eine Ansicht (svg + Beschriftung)
+       __koerper / __flaeche / __strich   Körper: Klickfläche + Linien
+       __form / __linie / __check  eingezeichnete Elemente
+       __nummer                    Nummer auf einem Element
+     .bodychart--<werkzeug>        aktives Werkzeug, z. B. .bodychart--bearbeiten
+     .bodychart__symptome          Symptom-Liste
+       __symptome-kopf             Titel „Symptome“ + Info-Pinguin (rechts)
+       __symptom                   eine Zeile: Nummer, Textfeld, Pfeile
+       __badge / __pfeil           Nummernkreis / Knopf ⬆ ⬇ ×
+
+   Farben der Symptome kommen als --farbe aus data/symptome.js,
+   alle anderen var(--…) aus styles/tokens.css.
+   ===================================================================== */
+
 .bodychart {
   display: grid;
   gap: var(--space-3);
@@ -67,6 +92,7 @@
   display: block;
   width: 100%;
   user-select: none;
+  touch-action: none; /* beim Zeichnen mit dem Finger nicht scrollen */
 }
 
 .bodychart__ansicht figcaption {
@@ -83,7 +109,7 @@
 
 /* Körperfläche (Klickfläche) */
 .bodychart__flaeche {
-  fill: #FFFFFF;
+  fill: var(--koerper-flaeche);
 }
 
 /* Linien der Zeichnung – Klicks gehen durch auf die Fläche darunter */
@@ -149,26 +175,6 @@
   box-shadow: 0 0 0 2px var(--text);
 }
 
-.bodychart__chip {
-  min-width: 32px;
-  height: 30px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--white);
-  color: var(--muted);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.bodychart__chip[aria-pressed='true'] {
-  border-color: var(--primary);
-  background: var(--primary-light);
-  color: var(--primary);
-  font-weight: 600;
-}
-
 .bodychart__zaehler {
   display: inline-flex;
   align-items: center;
@@ -208,20 +214,16 @@
 .bodychart__action--gefahr {
   height: 30px;
   margin-left: auto;
-  color: #B3261E;
+  color: var(--danger);
 }
 
 /* ---------- Elemente in der Body Chart ---------- */
-.bodychart__ansicht svg {
-  touch-action: none; /* beim Zeichnen mit dem Finger nicht scrollen */
-}
-
 .bodychart--bearbeiten .bodychart__koerper {
   cursor: default;
 }
 
 .bodychart--bearbeiten .bodychart__ansicht svg {
-  touch-action: auto;
+  touch-action: auto; /* beim Bearbeiten wird nicht gezeichnet → Scrollen wieder erlauben */
 }
 
 /* Beim Zeichnen gehen Klicks durch die Elemente hindurch auf den Körper */
@@ -257,7 +259,7 @@
 
 .bodychart__check {
   fill: none;
-  stroke: #4E9A2E;
+  stroke: var(--check-gruen);
   stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -316,8 +318,17 @@
   border-top: 1px solid var(--border);
 }
 
+/* Titel links, Info-Pinguin rechts – wie .card__header / .card__tools */
+.bodychart__symptome-kopf {
+  position: relative; /* die Info-Blase richtet sich an dieser Zeile aus */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px; /* gleiche Höhe wie die Kopfzeile der Karten */
+}
+
 .bodychart__symptome-titel {
-  margin: 0 0 var(--space-1);
+  margin: 0;
   font-size: 15px;
 }
 
@@ -329,7 +340,7 @@
 
 .bodychart__symptom {
   display: grid;
-  grid-template-columns: 32px 1fr 122px;
+  grid-template-columns: 32px 1fr 122px; /* Nummer | Text | bis zu 3 Knöpfe */
   gap: var(--space-2);
   align-items: start;
 }
@@ -339,9 +350,9 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  margin-top: 8px;
+  margin-top: 8px; /* mittig zur ersten Textzeile */
   border-radius: 50%;
-  background: color-mix(in srgb, var(--farbe) 55%, white);
+  background: color-mix(in srgb, var(--farbe) 55%, var(--white));
   border: 1.5px solid var(--farbe);
   font-weight: 700;
 }
@@ -370,5 +381,6 @@
 }
 
 .bodychart__neu {
-  justify-self: start;
+  justify-self: start; /* nicht über die ganze Breite ziehen */
+  margin-top: var(--space-1);
 }

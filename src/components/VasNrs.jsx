@@ -4,9 +4,15 @@
  *
  * ZWECK
  *   Zeigt eine Skala von 0 bis 10 pro Art (z. B. „max.“ und „aktuell“).
- *   Auf jeder Skala kann für jedes Symptom der Body Chart ein Wert gesetzt
- *   werden. Der Wert erscheint als Kreis mit der Symptom-Nummer in der
- *   Farbe des Symptoms – so wie im Handbuch: 0 |----②----①--| 10
+ *   Auf jeder Skala kann für jeden Eintrag ein Wert gesetzt werden.
+ *   Der Wert erscheint als Kreis mit der Nummer in der Farbe des Eintrags –
+ *   so wie im Handbuch: 0 |----②----①--| 10
+ *   Einträge sind z. B. die Symptome der Body Chart (1, 2 …) oder die
+ *   Aktivitäten aus 1.6 (A1, P1 …) – die Komponente kennt keinen Unterschied.
+ *
+ * OHNE EINTRÄGE
+ *   Die Skalen sind trotzdem sichtbar, aber ausgegraut, mit einem Hinweis
+ *   (leerHinweis). Klicken geht erst, wenn es einen Eintrag gibt.
  *
  * BEDIENUNG
  *   1. Oben ein Symptom wählen (①, ②, …)
@@ -16,14 +22,17 @@
  *   Tastatur: Kreis anwählen (Tab), Pfeiltasten ±0,5, Entf löscht.
  *
  * VERWENDET IN
- *   - steps/Anamnese.jsx (Karte „VAS/NRS“ unter der Body Chart)
+ *   - steps/Anamnese.jsx → VAS/NRS (Symptome der Body Chart, data/symptome.js)
+ *                        → NRS Aktivität in 1.6 (Zeilen der Tabelle, data/kennungen.js)
  *
  * DATENFORMAT (was gespeichert wird)
- *   Pro Art ein Objekt „Symptom-Nummer → Wert“:
+ *   Pro Art ein Objekt „Schlüssel → Wert“:
  *     {
  *       max:     { 1: 9, 2: 3 },     ① max. 9/10, ② max. 3/10
  *       aktuell: { 1: 2 },           ① aktuell 2/10
  *     }
+ *   Schlüssel = schluessel des Eintrags, sonst seine nummer
+ *   (Body Chart: Nummer; 1.6: Zeilen-id, damit der Wert bei seiner Zeile bleibt).
  *   Werte von 0 bis 10 in Schritten von 0,5 (siehe SCHRITT).
  *
  * AUFBAU DIESER DATEI
@@ -59,21 +68,32 @@ const SCHRITT = 0.5
 // ---------- 2. Komponente ----------
 
 /**
- * Schmerzskalen VAS/NRS.
+ * Skalen VAS/NRS.
  *
  * @param {Object} props
- * @param {{ nummer: number, farbe: string|null }[]} props.symptome
- *        Symptome aus der Body Chart – kommt von symptomListe() in data/symptome.js
+ * @param {{ nummer: number|string, farbe: string|null, schluessel?: string }[]} props.symptome
+ *        Einträge in der gewünschten Reihenfolge, z. B. symptomListe() aus data/symptome.js
+ *        oder nrsListe() aus data/kennungen.js
  * @param {Object} props.value      gespeicherte Werte (siehe DATENFORMAT oben). Leer = {}
  * @param {(werte: Object) => void} props.onChange  wird bei jeder Änderung mit den neuen Werten aufgerufen
+ * @param {string} [props.bezeichnung='Symptom']  Wort vor der Auswahl und für Screenreader
+ * @param {string} [props.leerHinweis]            Text, solange es noch keine Einträge gibt
  */
-export default function VasNrs({ symptome, value, onChange }) {
+export default function VasNrs({
+  symptome,
+  value,
+  onChange,
+  bezeichnung = 'Symptom',
+  leerHinweis = 'Zuerst Symptome in der Body Chart einzeichnen – ihre Nummern erscheinen dann hier.',
+}) {
   const werte = value ?? {}
+  const schluessel = (s) => s.schluessel ?? s.nummer
+  const leer = symptome.length === 0
 
-  // Welches Symptom gerade gewählt ist. Ist das gewählte (noch) nicht vorhanden,
-  // z. B. weil es in der Body Chart gelöscht wurde, wird automatisch das erste genommen.
+  // Welcher Eintrag gerade gewählt ist (Schlüssel). Ist er nicht (mehr) vorhanden,
+  // z. B. weil er in der Body Chart gelöscht wurde, wird automatisch der erste genommen.
   const [gewaehlt, setGewaehlt] = useState(null)
-  const aktiv = symptome.some((s) => s.nummer === gewaehlt) ? gewaehlt : (symptome[0]?.nummer ?? null)
+  const aktiv = symptome.some((s) => schluessel(s) === gewaehlt) ? gewaehlt : (leer ? null : schluessel(symptome[0]))
 
   // Welcher Kreis gerade gezogen wird: { art, nummer } oder null.
   // useRef statt useState, weil sich dadurch nichts an der Anzeige ändert.
@@ -112,12 +132,12 @@ export default function VasNrs({ symptome, value, onChange }) {
     setWert(art, aktiv, wertAusPosition(event, skala))
   }
 
-  /** Klick auf einen Kreis: dieses Symptom wählen und Ziehen starten (Wert bleibt). */
-  function kreisDruecken(event, art, nummer) {
+  /** Klick auf einen Kreis: diesen Eintrag wählen und Ziehen starten (Wert bleibt). */
+  function kreisDruecken(event, art, key) {
     event.stopPropagation() // sonst würde auch skalaDruecken ausgelöst
-    setGewaehlt(nummer)
+    setGewaehlt(key)
     event.currentTarget.parentElement.setPointerCapture(event.pointerId)
-    ziehen.current = { art, nummer }
+    ziehen.current = { art, nummer: key }
   }
 
   /** Bewegung beim Ziehen: Wert laufend aktualisieren. */
@@ -144,42 +164,37 @@ export default function VasNrs({ symptome, value, onChange }) {
 
   // ---------- Darstellung ----------
 
-  // Noch keine Symptome: Hinweis statt Skalen
-  if (symptome.length === 0) {
-    return (
-      <p className="vas__leer">
-        Zuerst Symptome in der Body Chart einzeichnen – ihre Nummern erscheinen dann hier.
-      </p>
-    )
-  }
-
   return (
-    <div className="vas">
-      {/* Auswahl des Symptoms */}
-      <div className="vas__auswahl" role="group" aria-label="Symptom wählen">
-        <span className="vas__label">Symptom</span>
-        {symptome.map((s) => (
-          <button
-            key={s.nummer}
-            type="button"
-            className="vas__symptom"
-            style={{ '--farbe': s.farbe ?? 'var(--faint)' }}
-            aria-pressed={aktiv === s.nummer}
-            onClick={() => setGewaehlt(s.nummer)}
-          >
-            {s.nummer}
-          </button>
-        ))}
-        <span className="vas__tipp">wählen, dann auf die Skala klicken</span>
-      </div>
+    <div className={`vas${leer ? ' vas--leer' : ''}`}>
+      {/* Auswahl des Eintrags – ohne Einträge nur der Hinweis */}
+      {leer ? (
+        <p className="vas__leer">{leerHinweis}</p>
+      ) : (
+        <div className="vas__auswahl" role="group" aria-label={`${bezeichnung} wählen`}>
+          <span className="vas__label">{bezeichnung}</span>
+          {symptome.map((s) => (
+            <button
+              key={schluessel(s)}
+              type="button"
+              className="vas__symptom"
+              style={{ '--farbe': s.farbe ?? 'var(--faint)' }}
+              aria-pressed={aktiv === schluessel(s)}
+              onClick={() => setGewaehlt(schluessel(s))}
+            >
+              {s.nummer}
+            </button>
+          ))}
+          <span className="vas__tipp">wählen, dann auf die Skala klicken</span>
+        </div>
+      )}
 
       {/* eine Skala pro Art */}
       {ARTEN.map((art) => {
-        // nur Werte von Symptomen, die es noch gibt
+        // nur Werte von Einträgen, die es noch gibt (Reihenfolge wie in der Liste)
         const eintraege = stapeln(
           symptome
-            .filter((s) => werte[art.id]?.[s.nummer] != null)
-            .map((s) => ({ ...s, wert: werte[art.id][s.nummer] })),
+            .filter((s) => werte[art.id]?.[schluessel(s)] != null)
+            .map((s) => ({ ...s, key: schluessel(s), wert: werte[art.id][schluessel(s)] })),
         )
         const hoechsteStufe = Math.max(0, ...eintraege.map((e) => e.stufe))
 
@@ -205,18 +220,18 @@ export default function VasNrs({ symptome, value, onChange }) {
               {/* Kreise mit Symptom-Nummer */}
               {eintraege.map((e) => (
                 <button
-                  key={e.nummer}
+                  key={e.key}
                   type="button"
                   role="slider"
-                  className={`vas__kreis${aktiv === e.nummer ? ' is-aktiv' : ''}`}
+                  className={`vas__kreis${aktiv === e.key ? ' is-aktiv' : ''}`}
                   style={{ left: `${e.wert * 10}%`, '--farbe': e.farbe ?? 'var(--faint)', '--stufe': e.stufe }}
-                  aria-label={`Symptom ${e.nummer}, ${art.titel}`}
+                  aria-label={`${bezeichnung} ${e.nummer}, ${art.titel}`}
                   aria-valuemin={0}
                   aria-valuemax={10}
                   aria-valuenow={e.wert}
                   aria-valuetext={`${alsText(e.wert)} von 10`}
-                  onPointerDown={(ev) => kreisDruecken(ev, art.id, e.nummer)}
-                  onKeyDown={(ev) => kreisTaste(ev, art.id, e.nummer)}
+                  onPointerDown={(ev) => kreisDruecken(ev, art.id, e.key)}
+                  onKeyDown={(ev) => kreisTaste(ev, art.id, e.key)}
                 >
                   {e.nummer}
                 </button>
@@ -228,10 +243,8 @@ export default function VasNrs({ symptome, value, onChange }) {
             {/* Werte als Text, z. B. „① 9/10“, mit × zum Löschen */}
             <div className="vas__werte">
               {eintraege.length === 0 && <span className="vas__keine">noch kein Wert</span>}
-              {[...eintraege]
-                .sort((a, b) => a.nummer - b.nummer)
-                .map((e) => (
-                  <span key={e.nummer} className="vas__wert">
+              {eintraege.map((e) => (
+                  <span key={e.key} className="vas__wert">
                     <span className="vas__wert-nr" style={{ '--farbe': e.farbe ?? 'var(--faint)' }}>
                       {e.nummer}
                     </span>
@@ -239,13 +252,13 @@ export default function VasNrs({ symptome, value, onChange }) {
                     <button
                       type="button"
                       className="vas__wert-weg"
-                      aria-label={`Wert von Symptom ${e.nummer} (${art.titel}) löschen`}
-                      onClick={() => entfernen(art.id, e.nummer)}
+                      aria-label={`Wert von ${bezeichnung} ${e.nummer} (${art.titel}) löschen`}
+                      onClick={() => entfernen(art.id, e.key)}
                     >
                       ×
                     </button>
                   </span>
-                ))}
+              ))}
             </div>
           </div>
         )
@@ -262,7 +275,7 @@ function alsText(wert) {
 }
 
 /**
- * Haben mehrere Symptome denselben Wert, würden ihre Kreise übereinander liegen.
+ * Haben mehrere Einträge denselben Wert, würden ihre Kreise übereinander liegen.
  * Deshalb bekommt jeder Eintrag eine „stufe“: 0 = direkt auf der Linie,
  * 1 = eine Kreishöhe darüber usw. (siehe --stufe in VasNrs.css).
  */

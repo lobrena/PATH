@@ -1,0 +1,162 @@
+/**
+ * HandbuchAnzeige.css – Handbuch als Pop-up oder Panel (components/HandbuchAnzeige.jsx)
+ *
+ * Klassen
+ *   .handbuch            gemeinsam für beide Formen
+ *   .handbuch--fenster   Pop-up in der Mitte (<dialog>)
+ *   .handbuch--panel     rechts angedockt, bleibt beim Scrollen stehen
+ *   .handbuch__kopf      Buch-Symbol, Titel, Knöpfe → / ← / ✕
+ *   .handbuch__knopf     quadratischer Symbol-Knopf
+ *   .handbuch__inhalt    Text aus data/handbuchTexte.jsx (h3, p, ul, ol, strong, em)
+ *   .handbuch__merke     gelb umrandeter Merkkasten
+ *   .handbuch__beispiel  graue Beispiele
+ */
+
+.handbuch {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* ---------- Pop-up ---------- */
+
+.handbuch--fenster {
+  width: min(640px, calc(100vw - 2 * var(--space-4)));
+  max-height: min(80vh, 760px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow-y: auto; /* das ganze Pop-up scrollt – funktioniert in allen Browsern (auch Safari) */
+}
+
+/* Kopf bleibt beim Scrollen oben stehen */
+.handbuch--fenster .handbuch__kopf {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+
+.handbuch--fenster::backdrop {
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+/* ---------- Panel rechts (wie die Seitenleiste: klebt unter der Topbar) ---------- */
+
+.handbuch--panel {
+  flex: none;
+  width: clamp(320px, 30vw, 420px); /* 30 % der Fensterbreite, mind. 320, höchstens 420 px */
+  margin-left: auto; /* ganz nach rechts, auch wenn .step seine Höchstbreite erreicht hat */
+  position: sticky;
+  top: var(--topbar-height);
+  height: calc(100vh - var(--topbar-height));
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+}
+
+/* im Panel scrollt nur der Text, der Kopf bleibt stehen */
+.handbuch--panel .handbuch__inhalt {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ---------- Kopf ---------- */
+
+.handbuch__kopf {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.handbuch__icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.handbuch__titel {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.handbuch__knoepfe {
+  flex: none;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.handbuch__knopf {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--primary);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.handbuch__knopf:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+/* ---------- Text ---------- */
+
+.handbuch__inhalt {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.handbuch__inhalt p {
+  margin: 0 0 var(--space-3);
+}
+
+.handbuch__inhalt h3 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.handbuch__inhalt h3:first-child {
+  margin-top: 0;
+}
+
+.handbuch__inhalt ul,
+.handbuch__inhalt ol {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-5);
+}
+
+.handbuch__inhalt li + li {
+  margin-top: var(--space-1);
+}
+
+/* Merkkasten: was sich aus dem Abschnitt ableiten lässt */
+.handbuch__merke {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--fh-gold);
+  border-radius: var(--radius-md);
+}
+
+.handbuch__merke ol {
+  margin: var(--space-2) 0 0;
+}
+
+/* Beispiele unter einem Punkt */
+.handbuch__beispiel {
+  margin-top: var(--space-2);
+  color: var(--muted);
+}
