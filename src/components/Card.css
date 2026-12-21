@@ -1,3 +1,18 @@
+/* =====================================================================
+   Card.css – Styles für components/Card.jsx und Hilfsklassen für Formulare
+   =====================================================================
+
+   KLASSEN
+     .card / __header / __title / __subtitle / __tools / __body   Karte
+     .card-grid      zwei Karten nebeneinander (≤ 900px untereinander)
+     .card-stack     Karten untereinander
+     .form-stack     Felder in einer Karte untereinander
+     .hinweisbox     lila Hinweis zwischen den Karten
+     .placeholder    Platzhalter für noch nicht gebaute Formulare
+
+   HANDY (≤ 700px): weniger Innenabstand, kleinere Titel, Hinweisbox untereinander
+   ===================================================================== */
+
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -106,4 +121,45 @@
 .hinweisbox ul {
   margin: 0 0 var(--space-2);
   padding-left: var(--space-5);
+}
+/* ---------- Handy (≤ 700px) ---------- */
+
+@media (max-width: 700px) {
+  .card {
+    padding: var(--space-3) var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+  }
+
+  .card__title {
+    font-size: 16px;
+  }
+
+  .card__subtitle {
+    font-size: 12px;
+  }
+
+  .card__body {
+    margin-top: var(--space-3);
+  }
+
+  .card__tools {
+    gap: var(--space-3);
+  }
+
+  .card-grid,
+  .card-stack {
+    gap: var(--space-4);
+  }
+
+  .form-stack {
+    gap: var(--space-4);
+  }
+
+  /* Label über dem Text statt daneben */
+  .hinweisbox {
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    font-size: 13px;
+  }
 }

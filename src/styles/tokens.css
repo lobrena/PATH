@@ -29,6 +29,9 @@
   --info: #3B7DD8;
   --info-light: #E3EDFA;
 
+  /* dunkle Fläche hinter Menüs am Handy (Sidebar.css) – gilt in beiden Modi */
+  --schatten: rgba(20, 16, 24, 0.45);
+
   /* Bewertung der Hypothesen (4.1) – Farben aus der Body-Chart-Palette.
      Gelten in hellem und dunklem Modus gleich.
      *-zeichen = Farbe des Zeichens auf dem gewählten Knopf */

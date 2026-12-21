@@ -5,7 +5,7 @@
  * ZWECK
  *   Gleicher Aufbau für alle Schritte:
  *     Topbar (oben)
- *     Seitenleiste (links, ein-/ausklappbar – siehe Sidebar.jsx)
+ *     Seitenleiste (links, ein-/ausklappbar; am Handy Menü über ☰ – siehe Sidebar.jsx)
  *     Titel des Schritts, Inhalt,
  *     Haken „Schritt abgeschlossen“ (Selbsteinschätzung), Knöpfe Zurück / Weiter
  *     Handbuch (Pop-up oder Panel rechts – siehe HandbuchAnzeige.jsx)
@@ -16,6 +16,10 @@
  *   'abgeschlossen.<slug>' → true, wenn „Schritt abgeschlossen“ angehakt ist.
  *   Die Seitenleiste zeigt den Schritt dann als abgeschlossen
  *   (siehe data/schrittStatus.js).
+ *
+ * HANDY-MENÜ
+ *   Ob das Menü gerade offen ist, steht hier (menueOffen): der Knopf ☰
+ *   sitzt in der Topbar, das Menü selbst ist die Seitenleiste.
  *
  * HANDBUCH
  *   HandbuchProvider umschließt die ganze Seite, damit jeder Handbuch-Knopf
@@ -28,6 +32,7 @@
  * Styles: StepLayout.css
  */
 
+import { useCallback, useState } from 'react'
 import Topbar from './Topbar.jsx'
 import Sidebar from './Sidebar.jsx'
 import Button from './Button.jsx'
@@ -51,15 +56,20 @@ export default function StepLayout({ index, children }) {
   // Haken „Schritt abgeschlossen“ – eigener Wert für jeden Schritt
   const [abgeschlossen, setAbgeschlossen] = useFeld(abschlussName(step), false)
 
+  // Handy-Menü (☰) offen? – useCallback, damit Sidebar.jsx nicht bei jedem Tippen neu reagiert
+  const [menueOffen, setMenueOffen] = useState(false)
+  const menueOeffnen = useCallback(() => setMenueOffen(true), [])
+  const menueSchliessen = useCallback(() => setMenueOffen(false), [])
+
   return (
     <HandbuchProvider>
     <div className="app">
-      <Topbar />
+      <Topbar onMenue={menueOeffnen} menueOffen={menueOffen} />
       <div className="app__body">
-        <Sidebar currentIndex={index} />
+        <Sidebar currentIndex={index} offen={menueOffen} onSchliessen={menueSchliessen} />
 
         <main className="step">
-          {/* Nur auf dem Handy sichtbar (statt der Seitenleiste): kompakte Fortschrittsanzeige */}
+          {/* Nur auf dem Handy sichtbar: kompakte Fortschrittsanzeige über dem Titel */}
           <div className="step__mobile-progress">
             <span>
               Schritt {index + 1} von {STEPS.length}

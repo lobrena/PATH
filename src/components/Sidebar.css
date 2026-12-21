@@ -11,10 +11,16 @@
      .steps                   Liste der Schritte
      .steps__item--abgeschlossen / --bearbeitung / --offen   Status eines Schritts
      .steps__item.is-aktuell  der gerade geöffnete Schritt (hinterlegt)
+     .sidebar--menue          Handy: Menü, das von links hereinfährt (.is-offen = sichtbar)
+     .sidebar__schatten       Handy: dunkle Fläche hinter dem offenen Menü
+     .sidebar__speichern      Handy: XML / PDF unten im Menü
 
    BREITEN
      ausgeklappt: var(--sidebar-width) aus styles/tokens.css
-     eingeklappt: 76px (Kreis 32px + Innenabstand)
+     eingeklappt: 76px (Kreis 32px + Innenabstand) – auf dem Tablet immer
+     Handy-Menü:  höchstens 300px bzw. 85 % der Bildschirmbreite
+
+   Welche Darstellung gilt, entscheidet Sidebar.jsx (Klassen oben).
 
    Alle var(--…) kommen aus styles/tokens.css.
    ===================================================================== */
@@ -265,11 +271,65 @@
   white-space: nowrap;
 }
 
-/* ---------- Handy ----------
-   Auf schmalen Bildschirmen keine Seitenleiste – dort gibt es die
-   Fortschrittsanzeige oben (siehe StepLayout.jsx / StepLayout.css). */
-@media (max-width: 900px) {
-  .sidebar {
-    display: none;
+/* ---------- Handy: Menü von links ---------- */
+
+.sidebar--menue {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30; /* über der Topbar (z-index 10) */
+  width: min(300px, 85vw);
+  height: auto;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  transform: translateX(-100%);
+  visibility: hidden; /* geschlossen: auch für Tastatur und Screenreader weg */
+  transition: transform 0.25s, visibility 0.25s;
+}
+
+.sidebar--menue.is-offen {
+  transform: none;
+  visibility: visible;
+}
+
+.sidebar__schatten {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  background: var(--schatten);
+}
+
+/* im Menü etwas enger, damit alle Schritte ohne Scrollen Platz haben */
+.sidebar--menue .steps {
+  margin-top: var(--space-4);
+}
+
+.sidebar--menue .steps__item a {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+
+.sidebar--menue .steps__item:not(:last-child)::after {
+  height: 10px;
+}
+
+/* XML / PDF ganz unten, volle Breite */
+.sidebar__speichern {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.sidebar__speichern .btn {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar--menue {
+    transition: none;
   }
 }

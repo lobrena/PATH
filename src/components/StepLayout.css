@@ -11,6 +11,10 @@
      .step__abschluss                     Haken „Schritt abgeschlossen“
      .step__mobile-progress               nur am Handy sichtbar
 
+   BILDSCHIRMGRÖSSEN
+     ≤ 900px  Tablet: weniger Innenabstand, Knöpfe untereinander
+     ≤ 700px  Handy: Fortschrittsanzeige oben, kleinere Schrift
+
    Alle var(--…) kommen aus styles/tokens.css.
    ===================================================================== */
 
@@ -111,7 +115,7 @@
   border-top: 1px solid var(--border);
 }
 
-/* ---------- Handy (≤ 900px): statt Seitenleiste eine Fortschrittsanzeige oben ---------- */
+/* ---------- Tablet (≤ 900px) ---------- */
 
 .step__mobile-progress {
   display: none;
@@ -119,20 +123,41 @@
 
 @media (max-width: 900px) {
   .step {
-    padding: var(--space-4);
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .step__header h1 {
+    font-size: 26px;
+  }
+
+  /* Knöpfe untereinander, „Weiter“ oben */
+  .step__nav {
+    flex-direction: column-reverse;
+  }
+
+  .step__nav .btn {
+    width: 100%;
+  }
+}
+
+/* ---------- Handy (≤ 700px): Fortschrittsanzeige statt „Schritt x von y“, kleinere Schrift ---------- */
+
+@media (max-width: 700px) {
+  .step {
+    padding: var(--space-3);
   }
 
   .step__mobile-progress {
     display: block;
-    margin-bottom: var(--space-4);
-    font-size: 13px;
+    margin-bottom: var(--space-3);
+    font-size: 11px;
     font-weight: 600;
     color: var(--muted);
   }
 
   .step__mobile-bar {
     margin-top: var(--space-1);
-    height: 6px;
+    height: 5px;
     border-radius: 3px;
     background: var(--border);
     overflow: hidden;
@@ -150,15 +175,28 @@
   }
 
   .step__header h1 {
-    font-size: 24px;
+    font-size: 21px;
   }
 
-  /* Knöpfe untereinander, „Weiter“ oben */
-  .step__nav {
-    flex-direction: column-reverse;
+  .step__subtitle {
+    font-size: 13px;
   }
 
-  .step__nav .btn {
-    width: 100%;
+  .step__content {
+    margin-top: var(--space-4);
+    gap: var(--space-4);
+  }
+
+  .step__abschluss {
+    margin-top: var(--space-5);
+    padding: var(--space-3);
+  }
+
+  .step__abschluss strong {
+    font-size: 14px;
+  }
+
+  .step__abschluss-text {
+    font-size: 12px;
   }
 }

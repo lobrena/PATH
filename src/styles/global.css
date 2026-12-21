@@ -1,4 +1,12 @@
-/* Grundstile, die für die ganze Seite gelten */
+/* =====================================================================
+   global.css – Grundstile, die für die ganze Seite gelten
+   =====================================================================
+
+   HANDY (≤ 700px, unten)
+     kleinere Grundschrift und niedrigere Topbar.
+     Eingabefelder bleiben mindestens 16px groß – darunter zoomt
+     Safari am iPhone bei jedem Antippen in die Seite hinein.
+   ===================================================================== */
 *,
 *::before,
 *::after {
@@ -42,4 +50,44 @@ button {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* Datumsfeld: Safari am iPhone macht es sonst breiter als die Karte
+   und zentriert das Datum */
+input[type='date'] {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.6em; /* ohne Browser-Aussehen würde ein leeres Feld sonst zu niedrig */
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* ---------- Handy (≤ 700px) ---------- */
+
+@media (max-width: 700px) {
+  :root {
+    --topbar-height: 60px;
+  }
+
+  html,
+  body {
+    font-size: 14px;
+  }
+
+  /* Feldtitel (TextArea.css / TextFeld.css) etwas kleiner */
+  .app .field__label {
+    font-size: 13px;
+  }
+
+  /* !important, weil einzelne Felder eine eigene kleinere Größe haben
+     (z. B. Hypothesen in 4.1) – unter 16px würde Safari hineinzoomen */
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }

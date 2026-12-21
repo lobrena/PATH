@@ -4,11 +4,18 @@
 
    KLASSEN
      .topbar           Leiste oben, bleibt beim Scrollen stehen
+     .topbar__marke    links: Knopf ☰ (nur Handy) + Logo
+     .topbar__menue    Knopf ☰ – öffnet die Schritte als Menü (Sidebar.jsx)
      .topbar__links    „Über PATH“ / „Hilfe“ (Startseite)
      .topbar__link     ein Link – technisch ein Knopf, weil er ein Pop-up öffnet
      .topbar__actions  Status + Speichern-Knöpfe (in den Schritten)
      .topbar__status / __dot   „Im Browser gespeichert“ mit grünem Punkt
+     .topbar__speichern        XML / PDF (am Handy ausgeblendet → stehen im Menü)
      .thema-knopf      ☾ / ☀︎ – heller / dunkler Modus (components/ThemaKnopf.jsx)
+   BILDSCHIRMGRÖSSEN
+     ≤ 900px  Status „Im Browser gespeichert“ ausgeblendet
+     ≤ 700px  Handy: ☰ sichtbar, XML / PDF ausgeblendet, kleineres Logo;
+              Startseite ohne „Über PATH“ / „Hilfe“ (stehen in der Fußzeile)
    ===================================================================== */
 
 .topbar {
@@ -25,8 +32,35 @@
   border-bottom: 1px solid var(--border);
 }
 
+.topbar__marke {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 .topbar__home {
   text-decoration: none;
+}
+
+/* Knopf ☰ – nur am Handy sichtbar (siehe unten) */
+.topbar__menue {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.topbar__menue svg {
+  width: 20px;
+  height: 20px;
 }
 
 .topbar__links {
@@ -55,6 +89,12 @@
 }
 
 .topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.topbar__speichern {
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -109,9 +149,26 @@
   }
 }
 
-@media (max-width: 600px) {
-  .topbar__actions .btn--secondary,
-  .topbar__link:first-child {
+@media (max-width: 700px) {
+  .topbar {
+    padding: 0 var(--space-3);
+  }
+
+  .topbar__menue {
+    display: grid;
+  }
+
+  .topbar__speichern,
+  .topbar__link {
     display: none;
+  }
+
+  /* kleineres Logo, gleiche Proportion wie in Logo.css (48 : 30) */
+  .topbar .logo__mark {
+    height: 36px;
+  }
+
+  .topbar .logo__name {
+    font-size: 22px;
   }
 }
